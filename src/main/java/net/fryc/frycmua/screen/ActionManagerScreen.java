@@ -22,7 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Environment(EnvType.CLIENT)
-public class ActionManagerScreen extends Screen {
+public class ActionManagerScreen extends ChildScreen implements UseActionEntryWidgetHolder {
 
     public static final String ACTION_PRIORITY_TRANSLATION_KEY = "text.frycmua.action_priority";
     public static final String SWITCHABLE_TRANSLATION_KEY = "text.frycmua.switchable";
@@ -63,12 +63,10 @@ public class ActionManagerScreen extends Screen {
     private final List<ButtonWidget> keybindChoiceButtons = new ArrayList<>();
     private final List<CyclingButtonWidget<?>> cyclingButtons = new ArrayList<>();
     private final List<AxisGridWidget> navigationGrids = new ArrayList<>();
-    private final Screen parent;
     private int lastRowWidth = 0;
 
     public ActionManagerScreen(Screen parent) {
-        super(Text.empty());
-        this.parent = parent;
+        super(Text.empty(), parent);
         this.selectedPriorityManager = PriorityManager.DEFAULT_PRIORITY_MANAGER;
         PriorityManager.DEFAULT_PRIORITY_MANAGER.validate();
         ModKeybinds.MUA_ADDITIONAL_USE_KEYS.values().forEach(PriorityManager::validate);
@@ -134,12 +132,7 @@ public class ActionManagerScreen extends Screen {
             });
         }
 
-        if (this.parent != null) {
-            this.client.setScreen(this.parent);
-        }
-        else {
-            super.close();
-        }
+        super.close();
     }
 
     public void reorderAllEntries() {
@@ -152,7 +145,7 @@ public class ActionManagerScreen extends Screen {
     public void addAllEntries() {
         if(!this.shouldShowDefault()) {
             this.getSelectedPriorityManager().getEntries().forEach(entry -> {
-                this.widget.children().add(new UseActionEntryWidget.UseActionEntry(this.client, this.widget, entry));
+                this.widget.children().add(new UseActionEntryWidget.OrderedUseActionEntry(this.client, this.widget, entry));
             });
         }
     }
@@ -387,7 +380,7 @@ public class ActionManagerScreen extends Screen {
             if(this.widget.getSelectedOrNull() != null) {
                 PriorityManager.Entry entry = new PriorityManager.Entry(this.widget.getSelectedOrNull().getAction().getActionId());
                 this.getSelectedPriorityManager().addUseAction(entry);
-                this.widget.children().add(this.widget.children().indexOf(this.widget.getSelectedOrNull()), new UseActionEntryWidget.UseActionEntry(this.client, this.widget, entry));
+                this.widget.children().add(this.widget.children().indexOf(this.widget.getSelectedOrNull()), new UseActionEntryWidget.OrderedUseActionEntry(this.client, this.widget, entry));
                 this.refreshFilterOptions();
             }
         }).size(verticalGrid.getWidth(), 20).build();

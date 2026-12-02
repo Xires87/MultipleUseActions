@@ -13,21 +13,19 @@ import net.minecraft.text.Text;
 import org.jetbrains.annotations.NotNull;
 
 @Environment(EnvType.CLIENT)
-public class ActionPreviewScreen extends Screen {
+public class ActionPreviewScreen extends ChildScreen {
 
     private static final int PADDING_BOTTOM = 28;
     private static final int PADDING_LEFT = 20;
     private static final int PADDING_RIGHT = 20;
 
-    private final Screen parent;
     private final PriorityManager manager;
     private final ClientPlayerEntity player;
     private UseActionPreviewWidget leftWidget;
     private UseActionPreviewWidget rightWidget;
 
     public ActionPreviewScreen(Screen parent, @NotNull PriorityManager manager, @NotNull ClientPlayerEntity player) {
-        super(Text.empty());
-        this.parent = parent;
+        super(Text.empty(), parent);
         this.manager = manager;
         this.player = player;
     }
@@ -89,10 +87,5 @@ public class ActionPreviewScreen extends Screen {
                 0xFFFFFFFF,
                 true
         );
-    }
-
-    @Override
-    public void close() {
-        this.client.setScreen(this.parent);
     }
 }

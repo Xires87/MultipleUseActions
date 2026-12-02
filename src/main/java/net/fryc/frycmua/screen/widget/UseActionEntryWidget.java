@@ -6,6 +6,7 @@ import net.fryc.frycmua.MultipleUseActions;
 import net.fryc.frycmua.action.client.ActionPriority;
 import net.fryc.frycmua.action.client.PriorityManager;
 import net.fryc.frycmua.screen.ActionManagerScreen;
+import net.fryc.frycmua.screen.UseActionEntryWidgetHolder;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
@@ -55,10 +56,10 @@ public class UseActionEntryWidget extends EntryListWidget<UseActionEntryWidget.U
     private static final String INVALID_ACTION_TOOLTIP_1 = "text.frycmua.invalid_action_tooltip.does_not_exist";
     private static final String INVALID_ACTION_TOOLTIP_2 = "text.frycmua.invalid_action_tooltip.may_be_leftover";
 
-    private final ActionManagerScreen screen;
+    private final UseActionEntryWidgetHolder screen;
 
 
-    public UseActionEntryWidget(MinecraftClient client, ActionManagerScreen screen, int width, int height, int y, int x, int additionalItemHeight) {
+    public UseActionEntryWidget(MinecraftClient client, UseActionEntryWidgetHolder screen, int width, int height, int y, int x, int additionalItemHeight) {
         super(client, width, height, y, TEXTURE_HEIGHT + VERTICAL_SPACER + additionalItemHeight);
         this.setX(x);
         this.screen = screen;
@@ -93,32 +94,18 @@ public class UseActionEntryWidget extends EntryListWidget<UseActionEntryWidget.U
 
 
     @Environment(EnvType.CLIENT)
-    public static class UseActionEntry extends Entry<UseActionEntry> {
+    public static class OrderedUseActionEntry extends UseActionEntry {
 
-        private final MinecraftClient client;
-        private final UseActionEntryWidget parent;
-        private final PriorityManager.Entry action;
-        private boolean highlighted = false;
-
-
-        public UseActionEntry(MinecraftClient client, UseActionEntryWidget parent, PriorityManager.Entry action) {
-            this.client = client;
-            this.parent = parent;
-            this.action = action;
+        public OrderedUseActionEntry(MinecraftClient client, UseActionEntryWidget parent, PriorityManager.Entry action) {
+            super(client, parent, action);
         }
 
         @Override
         public void render(DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
+            super.render(context, index, y, x, entryWidth, entryHeight, mouseX, mouseY, hovered, tickDelta);
+
             int j = mouseX - x;
             int k = mouseY - y;
-
-            context.drawGuiTexture(this.action.getActionId(), x + 1, y + 1, TEXTURE_WIDTH, TEXTURE_HEIGHT);
-            this.drawWarningIfNotValid(context, x, y, j, k);
-            context.drawTextWrapped(
-                    this.client.textRenderer, this.getEntryText(),
-                    x + TEXTURE_WIDTH + HORIZONTAL_SPACER / 2, y + VERTICAL_SPACER * 2,
-                    this.parent.getEntryTextWidth(), 0xFFFFFFFF
-            );
 
             if(this.equals(this.parent.getSelectedOrNull())){
                 this.drawMoveUpTexture(context, x, y, j, k);
@@ -139,7 +126,7 @@ public class UseActionEntryWidget extends EntryListWidget<UseActionEntryWidget.U
                     if(this.action.isSwitchable()) {
                         context.drawGuiTexture(
                                 SWITCHABLE_TEXTURE,
-                                x + entryWidth - this.getSmallWidthWithSpacer() * 2, y,
+                                x + entryWidth - this.getSmallTextureWidthWithSpacer() * 2, y,
                                 SMALL_TEXTURE_WIDTH, SMALL_TEXTURE_HEIGHT
                         );
 
@@ -151,7 +138,7 @@ public class UseActionEntryWidget extends EntryListWidget<UseActionEntryWidget.U
                     if(!this.action.isActive()) {
                         context.drawGuiTexture(
                                 INACTIVE_TEXTURE,
-                                x + entryWidth - this.getSmallWidthWithSpacer(), y,
+                                x + entryWidth - this.getSmallTextureWidthWithSpacer(), y,
                                 SMALL_TEXTURE_WIDTH, SMALL_TEXTURE_HEIGHT
                         );
 
@@ -166,14 +153,14 @@ public class UseActionEntryWidget extends EntryListWidget<UseActionEntryWidget.U
                     if(isLockTypeCorrectlySet(isActive, isSwitchable, this.action.getLockType())) {
                         context.drawGuiTexture(
                                 LOCKED_TEXTURE,
-                                x + entryWidth - this.getSmallWidthWithSpacer(), y + this.getSmallHeightWithSpacer(),
+                                x + entryWidth - this.getSmallTextureWidthWithSpacer(), y + this.getSmallTextureHeightWithSpacer(),
                                 SMALL_TEXTURE_WIDTH, SMALL_TEXTURE_HEIGHT
                         );
 
                         if(isActive && isSwitchable) {
                             context.drawGuiTexture(
                                     this.getLockTypeTexture(),
-                                    x + entryWidth - this.getSmallWidthWithSpacer() * 2, y + this.getSmallHeightWithSpacer(),
+                                    x + entryWidth - this.getSmallTextureWidthWithSpacer() * 2, y + this.getSmallTextureHeightWithSpacer(),
                                     SMALL_TEXTURE_WIDTH, SMALL_TEXTURE_HEIGHT
                             );
                         }
@@ -181,7 +168,6 @@ public class UseActionEntryWidget extends EntryListWidget<UseActionEntryWidget.U
                 }
             }
         }
-
 
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
@@ -214,7 +200,7 @@ public class UseActionEntryWidget extends EntryListWidget<UseActionEntryWidget.U
                 else {
                     d = (double)this.parent.getRowRight() - mouseX;
 
-                    if(d >= HORIZONTAL_SPACER && d <= this.getSmallWidthWithSpacer()) {
+                    if(d >= HORIZONTAL_SPACER && d <= this.getSmallTextureWidthWithSpacer()) {
                         if(!this.parent.isActionPriorityDefault() && e <= SMALL_TEXTURE_HEIGHT) {
                             this.action.setActive(!this.action.isActive());
 
@@ -227,7 +213,7 @@ public class UseActionEntryWidget extends EntryListWidget<UseActionEntryWidget.U
                         }
                     }
                     else if(this.parent.isSwitchable()) {
-                        if(d >= this.getSmallWidthWithSpacer() + HORIZONTAL_SPACER && d <= this.getSmallWidthWithSpacer() * 2) {
+                        if(d >= this.getSmallTextureWidthWithSpacer() + HORIZONTAL_SPACER && d <= this.getSmallTextureWidthWithSpacer() * 2) {
                             if(e <= SMALL_TEXTURE_HEIGHT) {
                                 this.action.setSwitchable(!this.action.isSwitchable());
 
@@ -242,27 +228,8 @@ public class UseActionEntryWidget extends EntryListWidget<UseActionEntryWidget.U
                     }
                 }
             }
-            else {
-                this.parent.setSelected(this);
-
-                return true;
-            }
 
             return super.mouseClicked(mouseX, mouseY, button);
-        }
-
-        private void drawWarningIfNotValid(DrawContext context, int x, int y, int j, int k) {
-            if(!this.parent.screen.getSelectedPriorityManager().isEntryValid(this.action)) {
-                context.drawGuiTexture(ERROR_TEXTURE, x + 1, y + 1, TEXTURE_WIDTH, TEXTURE_HEIGHT);
-
-                if (j < TEXTURE_WIDTH / 2 && j > 0 && k < TEXTURE_HEIGHT && k > 0) {
-                    context.drawTooltip(this.client.textRenderer, List.of(
-                            Text.translatable(INVALID_ACTION_TOOLTIP_1),
-                            Text.translatable(INVALID_ACTION_TOOLTIP_2)
-                    ), x + j + this.client.textRenderer.getWidth(Text.translatable(INVALID_ACTION_TOOLTIP_1)), y + k + 28);
-                    //context.drawTextWithBackground(this.client.textRenderer, text, x, y, this.client.textRenderer.getWidth(text), 0xFFFFFFFF);
-                }
-            }
         }
 
         private void drawMoveUpTexture(DrawContext context, int x, int y, int j, int k) {
@@ -289,10 +256,10 @@ public class UseActionEntryWidget extends EntryListWidget<UseActionEntryWidget.U
 
         private void drawActiveTexture(DrawContext context, int x, int y, int j, int k, int entryWidth) {
             if(!this.parent.isActionPriorityDefault()) {
-                if (j <= this.getSmallWidthWithSpacer() && j >= HORIZONTAL_SPACER && k <= SMALL_TEXTURE_HEIGHT && k > 0) {
+                if (j <= this.getSmallTextureWidthWithSpacer() && j >= HORIZONTAL_SPACER && k <= SMALL_TEXTURE_HEIGHT && k > 0) {
                     context.drawGuiTexture(
                             this.action.isActive() ? ACTIVE_HIGHLIGHTED_TEXTURE : INACTIVE_HIGHLIGHTED_TEXTURE,
-                            x + entryWidth - this.getSmallWidthWithSpacer(),
+                            x + entryWidth - this.getSmallTextureWidthWithSpacer(),
                             y,
                             SMALL_TEXTURE_WIDTH,
                             SMALL_TEXTURE_HEIGHT
@@ -301,7 +268,7 @@ public class UseActionEntryWidget extends EntryListWidget<UseActionEntryWidget.U
                 else {
                     context.drawGuiTexture(
                             this.action.isActive() ? ACTIVE_TEXTURE : INACTIVE_TEXTURE,
-                            x + entryWidth - this.getSmallWidthWithSpacer(),
+                            x + entryWidth - this.getSmallTextureWidthWithSpacer(),
                             y,
                             SMALL_TEXTURE_WIDTH,
                             SMALL_TEXTURE_HEIGHT
@@ -311,11 +278,11 @@ public class UseActionEntryWidget extends EntryListWidget<UseActionEntryWidget.U
         }
 
         private void drawLockedTexture(DrawContext context, int x, int y, int j, int k, int entryWidth) {
-            if (j <= this.getSmallWidthWithSpacer() && j >= HORIZONTAL_SPACER && k >= SMALL_TEXTURE_HEIGHT && k < SMALL_TEXTURE_HEIGHT * 2 + VERTICAL_SPACER) {
+            if (j <= this.getSmallTextureWidthWithSpacer() && j >= HORIZONTAL_SPACER && k >= SMALL_TEXTURE_HEIGHT && k < SMALL_TEXTURE_HEIGHT * 2 + VERTICAL_SPACER) {
                 context.drawGuiTexture(
                         this.action.isLocked() ? LOCKED_HIGHLIGHTED_TEXTURE : UNLOCKED_HIGHLIGHTED_TEXTURE,
-                        x + entryWidth - this.getSmallWidthWithSpacer(),
-                        y + this.getSmallHeightWithSpacer(),
+                        x + entryWidth - this.getSmallTextureWidthWithSpacer(),
+                        y + this.getSmallTextureHeightWithSpacer(),
                         SMALL_TEXTURE_WIDTH,
                         SMALL_TEXTURE_HEIGHT
                 );
@@ -323,8 +290,8 @@ public class UseActionEntryWidget extends EntryListWidget<UseActionEntryWidget.U
             else {
                 context.drawGuiTexture(
                         this.action.isLocked() ? LOCKED_TEXTURE : UNLOCKED_TEXTURE,
-                        x + entryWidth - this.getSmallWidthWithSpacer(),
-                        y + this.getSmallHeightWithSpacer(),
+                        x + entryWidth - this.getSmallTextureWidthWithSpacer(),
+                        y + this.getSmallTextureHeightWithSpacer(),
                         SMALL_TEXTURE_WIDTH,
                         SMALL_TEXTURE_HEIGHT
                 );
@@ -333,10 +300,10 @@ public class UseActionEntryWidget extends EntryListWidget<UseActionEntryWidget.U
 
         private void drawSwitchableTexture(DrawContext context, int x, int y, int j, int k, int entryWidth) {
             if(this.parent.isSwitchable()) {
-                if (j <= this.getSmallWidthWithSpacer() * 2 && j >= this.getSmallWidthWithSpacer() + HORIZONTAL_SPACER && k <= SMALL_TEXTURE_HEIGHT && k > 0) {
+                if (j <= this.getSmallTextureWidthWithSpacer() * 2 && j >= this.getSmallTextureWidthWithSpacer() + HORIZONTAL_SPACER && k <= SMALL_TEXTURE_HEIGHT && k > 0) {
                     context.drawGuiTexture(
                             this.action.isSwitchable() ? SWITCHABLE_HIGHLIGHTED_TEXTURE : NOT_SWITCHABLE_HIGHLIGHTED_TEXTURE,
-                            x + entryWidth - this.getSmallWidthWithSpacer() * 2,
+                            x + entryWidth - this.getSmallTextureWidthWithSpacer() * 2,
                             y,
                             SMALL_TEXTURE_WIDTH,
                             SMALL_TEXTURE_HEIGHT
@@ -345,7 +312,7 @@ public class UseActionEntryWidget extends EntryListWidget<UseActionEntryWidget.U
                 else {
                     context.drawGuiTexture(
                             this.action.isSwitchable() ? SWITCHABLE_TEXTURE : NOT_SWITCHABLE_TEXTURE,
-                            x + entryWidth - this.getSmallWidthWithSpacer() * 2,
+                            x + entryWidth - this.getSmallTextureWidthWithSpacer() * 2,
                             y,
                             SMALL_TEXTURE_WIDTH,
                             SMALL_TEXTURE_HEIGHT
@@ -356,11 +323,11 @@ public class UseActionEntryWidget extends EntryListWidget<UseActionEntryWidget.U
 
         private void drawLockTypeTexture(DrawContext context, int x, int y, int j, int k, int entryWidth) {
             if(this.parent.isSwitchable() && !this.parent.isActionPriorityDefault()) {
-                if (j <= this.getSmallWidthWithSpacer() * 2 && j >= this.getSmallWidthWithSpacer() + HORIZONTAL_SPACER && k >= SMALL_TEXTURE_HEIGHT && k < SMALL_TEXTURE_HEIGHT * 2 + VERTICAL_SPACER) {
+                if (j <= this.getSmallTextureWidthWithSpacer() * 2 && j >= this.getSmallTextureWidthWithSpacer() + HORIZONTAL_SPACER && k >= SMALL_TEXTURE_HEIGHT && k < SMALL_TEXTURE_HEIGHT * 2 + VERTICAL_SPACER) {
                     context.drawGuiTexture(
                             this.getLockTypeHighlightedTexture(),
-                            x + entryWidth - this.getSmallWidthWithSpacer() * 2,
-                            y + this.getSmallHeightWithSpacer(),
+                            x + entryWidth - this.getSmallTextureWidthWithSpacer() * 2,
+                            y + this.getSmallTextureHeightWithSpacer(),
                             SMALL_TEXTURE_WIDTH,
                             SMALL_TEXTURE_HEIGHT
                     );
@@ -368,8 +335,8 @@ public class UseActionEntryWidget extends EntryListWidget<UseActionEntryWidget.U
                 else {
                     context.drawGuiTexture(
                             this.getLockTypeTexture(),
-                            x + entryWidth - this.getSmallWidthWithSpacer() * 2,
-                            y + this.getSmallHeightWithSpacer(),
+                            x + entryWidth - this.getSmallTextureWidthWithSpacer() * 2,
+                            y + this.getSmallTextureHeightWithSpacer(),
                             SMALL_TEXTURE_WIDTH,
                             SMALL_TEXTURE_HEIGHT
                     );
@@ -377,7 +344,91 @@ public class UseActionEntryWidget extends EntryListWidget<UseActionEntryWidget.U
             }
         }
 
-        private Text getEntryText() {
+        private Identifier getLockTypeTexture() {
+            return switch(this.action.getLockType()) {
+                case ANY -> LOCK_TYPE_ANY_TEXTURE;
+                case PRIORITY -> LOCK_TYPE_PRIORITY_TEXTURE;
+                case SWITCH -> LOCK_TYPE_SWITCH_TEXTURE;
+            };
+        }
+
+        private Identifier getLockTypeHighlightedTexture() {
+            return switch(this.action.getLockType()) {
+                case ANY -> LOCK_TYPE_ANY_HIGHLIGHTED_TEXTURE;
+                case PRIORITY -> LOCK_TYPE_PRIORITY_HIGHLIGHTED_TEXTURE;
+                case SWITCH -> LOCK_TYPE_SWITCH_HIGHLIGHTED_TEXTURE;
+            };
+        }
+
+        private PriorityManager.LockType getNextLockType() {
+            return switch(this.action.getLockType()) {
+                case ANY -> PriorityManager.LockType.PRIORITY;
+                case PRIORITY -> PriorityManager.LockType.SWITCH;
+                case SWITCH -> PriorityManager.LockType.ANY;
+            };
+        }
+
+        private static boolean isLockTypeCorrectlySet(boolean isActive, boolean isSwitchable, PriorityManager.LockType lockType) {
+            return (isActive && isSwitchable) || !((isActive && lockType.equals(PriorityManager.LockType.SWITCH)) || (isSwitchable && lockType.equals(PriorityManager.LockType.PRIORITY)));
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class UseActionAdderEntry extends UseActionEntry {
+
+        public UseActionAdderEntry(MinecraftClient client, UseActionEntryWidget parent, PriorityManager.Entry action) {
+            super(client, parent, action);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static abstract class UseActionEntry extends Entry<UseActionEntry> {
+
+        protected final MinecraftClient client;
+        protected final UseActionEntryWidget parent;
+        protected final PriorityManager.Entry action;
+        protected boolean highlighted = false;
+
+
+        public UseActionEntry(MinecraftClient client, UseActionEntryWidget parent, PriorityManager.Entry action) {
+            this.client = client;
+            this.parent = parent;
+            this.action = action;
+        }
+
+        @Override
+        public void render(DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
+            context.drawGuiTexture(this.action.getActionId(), x + 1, y + 1, TEXTURE_WIDTH, TEXTURE_HEIGHT);
+            this.drawWarningIfNotValid(context, x, y, mouseX - x, mouseY - y);
+            context.drawTextWrapped(
+                    this.client.textRenderer, this.getEntryText(),
+                    x + TEXTURE_WIDTH + HORIZONTAL_SPACER / 2, y + VERTICAL_SPACER * 2,
+                    this.parent.getEntryTextWidth(), 0xFFFFFFFF
+            );
+        }
+
+        @Override
+        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+            this.parent.setSelected(this);
+
+            return true;
+        }
+
+        private void drawWarningIfNotValid(DrawContext context, int x, int y, int j, int k) {
+            if(!this.parent.screen.getSelectedPriorityManager().isEntryValid(this.action)) {
+                context.drawGuiTexture(ERROR_TEXTURE, x + 1, y + 1, TEXTURE_WIDTH, TEXTURE_HEIGHT);
+
+                if (j < TEXTURE_WIDTH / 2 && j > 0 && k < TEXTURE_HEIGHT && k > 0) {
+                    context.drawTooltip(this.client.textRenderer, List.of(
+                            Text.translatable(INVALID_ACTION_TOOLTIP_1),
+                            Text.translatable(INVALID_ACTION_TOOLTIP_2)
+                    ), x + j + this.client.textRenderer.getWidth(Text.translatable(INVALID_ACTION_TOOLTIP_1)), y + k + 28);
+                    //context.drawTextWithBackground(this.client.textRenderer, text, x, y, this.client.textRenderer.getWidth(text), 0xFFFFFFFF);
+                }
+            }
+        }
+
+        protected Text getEntryText() {
             return this.isHighlighted() ? Text.literal(this.action.getActionId().toString()).formatted(Formatting.GOLD) : Text.of(this.action.getActionId());
         }
 
@@ -417,46 +468,18 @@ public class UseActionEntryWidget extends EntryListWidget<UseActionEntryWidget.U
             this.highlighted = highlighted;
         }
 
-        private void reselectUseActionEntry() {
+        protected void reselectUseActionEntry() {
             this.parent.children().stream().filter(this::isTheSameAs).findFirst().ifPresent(action -> {
                 action.parent.setSelected(action);
             });
         }
 
-        private int getSmallWidthWithSpacer() {
+        protected int getSmallTextureWidthWithSpacer() {
             return SMALL_TEXTURE_WIDTH + HORIZONTAL_SPACER;
         }
 
-        private int getSmallHeightWithSpacer() {
+        protected int getSmallTextureHeightWithSpacer() {
             return SMALL_TEXTURE_HEIGHT + VERTICAL_SPACER;
-        }
-
-        private Identifier getLockTypeTexture() {
-            return switch(this.action.getLockType()) {
-                case ANY -> LOCK_TYPE_ANY_TEXTURE;
-                case PRIORITY -> LOCK_TYPE_PRIORITY_TEXTURE;
-                case SWITCH -> LOCK_TYPE_SWITCH_TEXTURE;
-            };
-        }
-
-        private Identifier getLockTypeHighlightedTexture() {
-            return switch(this.action.getLockType()) {
-                case ANY -> LOCK_TYPE_ANY_HIGHLIGHTED_TEXTURE;
-                case PRIORITY -> LOCK_TYPE_PRIORITY_HIGHLIGHTED_TEXTURE;
-                case SWITCH -> LOCK_TYPE_SWITCH_HIGHLIGHTED_TEXTURE;
-            };
-        }
-
-        private PriorityManager.LockType getNextLockType() {
-            return switch(this.action.getLockType()) {
-                case ANY -> PriorityManager.LockType.PRIORITY;
-                case PRIORITY -> PriorityManager.LockType.SWITCH;
-                case SWITCH -> PriorityManager.LockType.ANY;
-            };
-        }
-
-        private static boolean isLockTypeCorrectlySet(boolean isActive, boolean isSwitchable, PriorityManager.LockType lockType) {
-            return (isActive && isSwitchable) || !((isActive && lockType.equals(PriorityManager.LockType.SWITCH)) || (isSwitchable && lockType.equals(PriorityManager.LockType.PRIORITY)));
         }
     }
 }

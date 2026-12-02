@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 @Environment(EnvType.CLIENT)
-public class ActionDemandScreen extends Screen {
+public class ActionDemandScreen extends ChildScreen {
 
     private static final Text TITLE_TEXT = Text.translatable("text.frycmua.action_demand");
     private static final Text BUTTON_QUICK_SETUP = Text.translatable("button.frycmua.quick_setup");
@@ -29,12 +29,10 @@ public class ActionDemandScreen extends Screen {
 
     private final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this, 61, 33);
 
-    protected final Screen parent;
     protected final Map<Identifier, List<String>> demandedActions;
 
     public ActionDemandScreen(Screen parent, Map<Identifier, List<String>> demandedActions) {
-        super(TITLE_TEXT);
-        this.parent = parent;
+        super(TITLE_TEXT, parent);
         this.demandedActions = demandedActions;
         if(this.demandedActions.isEmpty()) this.close();
     }
@@ -94,16 +92,6 @@ public class ActionDemandScreen extends Screen {
     @Override
     protected void initTabNavigation() {
         this.layout.refreshPositions();
-    }
-
-    @Override
-    public void close() {
-        if (this.parent != null && this.client != null) {
-            this.client.setScreen(this.parent);
-        }
-        else {
-            super.close();
-        }
     }
 
     private Text getListOfActionsThatNeedSetup() {

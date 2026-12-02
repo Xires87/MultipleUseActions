@@ -30,7 +30,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 @Environment(EnvType.CLIENT)
-public class QuickSetupScreen extends Screen {
+public class QuickSetupScreen extends ChildScreen {
 
     private static final int PADDING_TOP = 6;
     private static final int PADDING_LEFT = 32;
@@ -65,12 +65,10 @@ public class QuickSetupScreen extends Screen {
     private ButtonWidget closeButton;
     private TextWidget titleText;
 
-    protected final Screen parent;
     private final Iterator<Identifier> actionsToSet;
 
     public QuickSetupScreen(Screen parent, List<Identifier> actionsToSet) {
-        super(TITLE_TEXT);
-        this.parent = parent;
+        super(TITLE_TEXT, parent);
         this.actionsToSet = actionsToSet.iterator();
         if(this.actionsToSet.hasNext()) this.chosenAction = this.actionsToSet.next();
     }
@@ -129,17 +127,6 @@ public class QuickSetupScreen extends Screen {
                     this.layout.getContentHeight() / 2,
                     0xFF000000
             );
-        }
-    }
-
-
-    @Override
-    public void close() {
-        if (this.parent != null && this.client != null) {
-            this.client.setScreen(this.parent);
-        }
-        else {
-            super.close();
         }
     }
 
