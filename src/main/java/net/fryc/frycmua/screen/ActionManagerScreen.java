@@ -134,6 +134,7 @@ public class ActionManagerScreen extends ChildScreen implements UseActionEntryWi
         super.close();
     }
 
+    @Override
     public void reorderAllEntries() {
         this.widget.children().clear();
         this.widget.setSelected(null);
@@ -149,6 +150,7 @@ public class ActionManagerScreen extends ChildScreen implements UseActionEntryWi
         }
     }
 
+    @Override
     public PriorityManager getSelectedPriorityManager() {
         return this.selectedPriorityManager;
     }
