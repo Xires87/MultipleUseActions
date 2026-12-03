@@ -35,7 +35,6 @@ public class ActionManagerScreen extends ChildScreen implements UseActionEntryWi
     private static final String REMOVE_USE_ACTION_TRANSLATION_KEY = "text.frycmua.remove_use_action";
     private static final String DELETE_UNKNOWN_ACTIONS_TRANSLATION_KEY = "text.frycmua.delete_unknown_actions";
     private static final String U_SURE_U_WANT_KEYBIND_TRANSLATION_KEY = "text.frycmua.u_sure_u_want_new_keybind";
-    private static final String SEARCH_BY_ID_TRANSLATION_KEY = "text.frycmua.search_by_id";
     private static final String HIGHLIGHT_BY_ID_TRANSLATION_KEY = "text.frycmua.highlight_by_id";
     private static final String ACTIONS_PREVIEW_TRANSLATION_KEY = "text.frycmua.action_preview";
     private static final String SHOW_ACTION_TRANSLATION_KEY = "text.frycmua.show_action";
@@ -363,10 +362,14 @@ public class ActionManagerScreen extends ChildScreen implements UseActionEntryWi
         AxisGridWidget verticalGrid = new AxisGridWidget(this.width / 4 + 10, this.getHeaderHeight(), this.width / 4 - PADDING_LEFT, this.getBodyHeight() - 10, AxisGridWidget.DisplayAxis.VERTICAL);
 
         ButtonWidget addMissingActionsBtn = ButtonWidget.builder(Text.translatable(ADD_MISSING_ACTIONS_TRANSLATION_KEY), (btn) -> {
+            /*
             if(!this.isActionPriorityDefault()) {
                 this.selectedPriorityManager.addOtherUseActions();
                 this.reorderAllEntries();
             }
+
+             */// TODO zmienic nazwe guzika
+            this.client.setScreen(new ActionAdderScreen(this, this.getSelectedPriorityManager()));
         }).size(verticalGrid.getWidth(), 20).build();
 
         ButtonWidget delUnknownActionsBtn = ButtonWidget.builder(Text.translatable(DELETE_UNKNOWN_ACTIONS_TRANSLATION_KEY), (btn) -> {

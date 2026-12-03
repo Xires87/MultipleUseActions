@@ -65,6 +65,10 @@ public class UseActionEntryWidget extends EntryListWidget<UseActionEntryWidget.U
         this.screen = screen;
     }
 
+    public UseActionEntryWidget(MinecraftClient client, UseActionEntryWidgetHolder screen, int width, int height, int additionalItemHeight) {
+        this(client, screen, width, height, 0, 0, additionalItemHeight);
+    }
+
     @Override
     protected void appendClickableNarrations(NarrationMessageBuilder builder) {
 
@@ -376,8 +380,44 @@ public class UseActionEntryWidget extends EntryListWidget<UseActionEntryWidget.U
     @Environment(EnvType.CLIENT)
     public static class UseActionAdderEntry extends UseActionEntry {
 
+        private static final Identifier PLUS_ICON = Identifier.of(MultipleUseActions.MOD_ID, "icon/add");
+        private static final Identifier MINUS_ICON = Identifier.of(MultipleUseActions.MOD_ID, "icon/delete");
+
         public UseActionAdderEntry(MinecraftClient client, UseActionEntryWidget parent, PriorityManager.Entry action) {
             super(client, parent, action);
+        }
+
+        @Override
+        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+            if (mouseX - (double)this.parent.getRowLeft() <= this.parent.getRowWidth()) {
+                this.highlighted = !this.highlighted;// todo bede zbieral zhighlightowane i wrzucal do managera albo quick setupa odpalal
+            }
+
+            return false;
+        }
+
+        @Override
+        public void render(DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
+            super.render(context, index, y, x, entryWidth, entryHeight, mouseX, mouseY, hovered, tickDelta);
+            if(hovered) {
+                context.drawGuiTexture(
+                        this.isHighlighted() ? MINUS_ICON : PLUS_ICON,
+                        x + 1 + SMALL_TEXTURE_WIDTH / 2,
+                        y + 1 + SMALL_TEXTURE_HEIGHT / 2,
+                        15,
+                        15
+                );
+            }
+
+            if(this.parent.screen.getSelectedPriorityManager().getEntryById(this.action.getActionId()) != null) {
+                context.drawGuiTexture(
+                        ACTIVE_TEXTURE,
+                        x + 1 + this.parent.getRowWidth() - SMALL_TEXTURE_WIDTH,
+                        y + 1 + SMALL_TEXTURE_HEIGHT / 2,
+                        SMALL_TEXTURE_WIDTH,
+                        SMALL_TEXTURE_HEIGHT
+                );
+            }
         }
     }
 
