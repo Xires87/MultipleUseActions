@@ -1,6 +1,8 @@
 package net.fryc.frycmua.screen;
 
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.fryc.frycmua.MultipleUseActions;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ConfirmScreen;
@@ -8,6 +10,7 @@ import net.minecraft.client.gui.widget.TextIconButtonWidget;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
+@Environment(EnvType.CLIENT)
 public class ConfirmWithNumberScreen extends ConfirmScreen {
 
     public static final Identifier ICON_ADD = Identifier.of(MultipleUseActions.MOD_ID, "icon/add");

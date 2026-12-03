@@ -7,6 +7,7 @@ import net.fryc.frycmua.action.DefaultUseActions;
 import net.fryc.frycmua.action.client.ActionPriority;
 import net.fryc.frycmua.action.client.PriorityManager;
 import net.fryc.frycmua.keybind.ModKeybinds;
+import net.fryc.frycmua.screen.widget.HorizontalLineWidget;
 import net.fryc.frycmua.screen.widget.UpdatableIconWidget;
 import net.fryc.frycmua.util.client.ActionSetupHelper;
 import net.fryc.frycmua.util.client.UseActionHelperClient;
@@ -64,6 +65,7 @@ public class QuickSetupScreen extends ChildScreen {
     private KeyBinding currentlyModifiedKeybind = null;
     private ButtonWidget closeButton;
     private TextWidget titleText;
+    private final GridWidget body = new GridWidget();
 
     private final Iterator<Identifier> actionsToSet;
 
@@ -86,9 +88,7 @@ public class QuickSetupScreen extends ChildScreen {
         directionalLayoutWidget.add(this.titleText, Positioner::alignHorizontalCenter);
 
         if(this.chosenAction != NULL_ID) {
-            GridWidget gridWidget = new GridWidget();
-            gridWidget.getMainPositioner().marginX(4).marginBottom(16).alignHorizontalCenter();
-            GridWidget.Adder adder = gridWidget.createAdder(4);
+            GridWidget.Adder adder = this.body.createAdder(4);
 
             int width = this.layout.getWidth() / 4;
 
@@ -98,7 +98,7 @@ public class QuickSetupScreen extends ChildScreen {
             this.createSwitchActionKeybindsRow(adder, width);
             this.createConfirmAndSkipButtons(adder, width);
 
-            this.layout.addBody(gridWidget);
+            this.layout.addBody(this.body);
         }
 
         this.closeButton = ButtonWidget.builder(ScreenTexts.DONE, (button) -> this.close()).width(200).build();
@@ -110,6 +110,7 @@ public class QuickSetupScreen extends ChildScreen {
 
 
     protected void initTabNavigation() {
+        this.body.getMainPositioner().marginX(4).marginBottom(this.height / 52).alignHorizontalCenter();
         this.layout.refreshPositions();
     }
 
@@ -118,15 +119,6 @@ public class QuickSetupScreen extends ChildScreen {
         super.render(context, mouseX, mouseY, delta);
         if(this.chosenAction == NULL_ID) {
             context.drawText(this.textRenderer, NOTHING_TO_SHOW_TEXT, this.width / 2 - this.textRenderer.getWidth(NOTHING_TO_SHOW_TEXT) / 2, this.height / 3, 0xFFFFFFFF, true);
-        }
-        else if(!this.keybindChoiceWidgets.isEmpty()) {
-            context.drawBorder(
-                    this.layout.getX() + PADDING_LEFT,
-                    this.keybindChoiceWidgets.getFirst().getY() - PADDING_TOP,
-                    this.layout.getWidth() - PADDING_LEFT * 2,
-                    this.layout.getContentHeight() / 2,
-                    0xFF000000
-            );
         }
     }
 
@@ -182,10 +174,10 @@ public class QuickSetupScreen extends ChildScreen {
             text.setMessage(Text.of(this.chosenAction));
         });
 
-        adder.add(new EmptyWidget(width, 48));
-        adder.add(icon);
-        adder.add(text);
-        adder.add(new EmptyWidget(width, 48));
+        adder.add(icon, 2);
+        adder.add(text, 2);
+
+        adder.add(new HorizontalLineWidget(this.width - this.width / 8, 0xFFFFFFFF), 4);
 
         this.actionInfoWidgets.add(icon);
         this.actionInfoWidgets.add(text);
@@ -303,20 +295,15 @@ public class QuickSetupScreen extends ChildScreen {
 
         ButtonWidget skip = ButtonWidget.builder(SKIP_BUTTON, button -> this.updateChosenAction()).build();
 
-        adder.add(new EmptyWidget(width, 40));
-        adder.add(new EmptyWidget(width, 40));
-        adder.add(new EmptyWidget(width, 40));
-        adder.add(new EmptyWidget(width, 40));
+        adder.add(new HorizontalLineWidget(this.width - this.width / 8, 0xFFFFFFFF), 4);
 
-        adder.add(new EmptyWidget(width, 20));
-        adder.add(skip);
-        adder.add(confirm);
-        adder.add(new EmptyWidget(width, 20));
+        adder.add(skip, 2);
+        adder.add(confirm, 2);
     }
 
     private void updateChosenAction() {
         ActionSetupHelper.ACTIONS_TO_SETUP.remove(this.chosenAction);
-// TODO poprawic ulozenie elementow i dodac nowy ekran do dodawania akcji do quick setupu albo bezposrednio do priority managera
+
         if(this.actionsToSet.hasNext()) {
             this.chosenAction = this.actionsToSet.next();
             this.updateActionInfoRow();
@@ -363,6 +350,7 @@ public class QuickSetupScreen extends ChildScreen {
         return btn;
     }
 
+    @Environment(EnvType.CLIENT)
     private enum SetupOption {
         HIGH {
             @Override

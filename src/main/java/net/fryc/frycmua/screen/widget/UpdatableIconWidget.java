@@ -1,5 +1,7 @@
 package net.fryc.frycmua.screen.widget;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.navigation.GuiNavigation;
 import net.minecraft.client.gui.navigation.GuiNavigationPath;
@@ -10,6 +12,7 @@ import net.minecraft.screen.ScreenTexts;
 import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.Nullable;
 
+@Environment(EnvType.CLIENT)
 public class UpdatableIconWidget extends ClickableWidget {
 
     public Identifier texture;

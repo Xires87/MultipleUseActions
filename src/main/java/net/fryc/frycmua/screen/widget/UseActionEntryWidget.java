@@ -5,7 +5,6 @@ import net.fabricmc.api.Environment;
 import net.fryc.frycmua.MultipleUseActions;
 import net.fryc.frycmua.action.client.ActionPriority;
 import net.fryc.frycmua.action.client.PriorityManager;
-import net.fryc.frycmua.screen.ActionManagerScreen;
 import net.fryc.frycmua.screen.UseActionEntryWidgetHolder;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
