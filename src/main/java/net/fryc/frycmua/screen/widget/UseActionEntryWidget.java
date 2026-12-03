@@ -404,8 +404,8 @@ public class UseActionEntryWidget extends EntryListWidget<UseActionEntryWidget.U
                         this.isHighlighted() ? MINUS_ICON : PLUS_ICON,
                         x + 1 + SMALL_TEXTURE_WIDTH / 2,
                         y + 1 + SMALL_TEXTURE_HEIGHT / 2,
-                        15,
-                        15
+                        SMALL_TEXTURE_WIDTH,
+                        SMALL_TEXTURE_HEIGHT
                 );
             }
 

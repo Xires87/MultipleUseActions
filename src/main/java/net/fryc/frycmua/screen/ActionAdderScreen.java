@@ -22,6 +22,7 @@ public class ActionAdderScreen extends ChildScreen implements UseActionEntryWidg
     private static final String SEARCH_BY_ID_TRANSLATION_KEY = "text.frycmua.search_by_id";
 
     private final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this, 61, 33);
+    private DirectionalLayoutWidget body;
     private final ArrayList<UseActionEntryWidget.UseActionEntry> shownEntries = new ArrayList<>();
     private final ArrayList<UseActionEntryWidget.UseActionEntry> hiddenEntries = new ArrayList<>();
 
@@ -30,6 +31,7 @@ public class ActionAdderScreen extends ChildScreen implements UseActionEntryWidg
     private boolean hideUnselected = false;// TODO inne opcje filtrowania
 
     private UseActionEntryWidget widget;
+    private TextFieldWidget searchBar;
     private final PriorityManager priorityManager;
 
     protected ActionAdderScreen(Screen parent, PriorityManager manager) {
@@ -42,12 +44,12 @@ public class ActionAdderScreen extends ChildScreen implements UseActionEntryWidg
         DirectionalLayoutWidget directionalLayoutWidget = this.layout.addHeader(DirectionalLayoutWidget.vertical().spacing(8));
         directionalLayoutWidget.add(new TextWidget(TITLE_TEXT, this.textRenderer), Positioner::alignHorizontalCenter);
 
-        DirectionalLayoutWidget body = this.layout.addBody(DirectionalLayoutWidget.vertical().spacing(2));
+        this.body = this.layout.addBody(DirectionalLayoutWidget.vertical().spacing(2));
 
-        TextFieldWidget textFieldWidget = new TextFieldWidget(this.textRenderer, this.width / 2, this.getSearchBarHeight(), Text.empty());
+        this.searchBar = new TextFieldWidget(this.textRenderer, this.width / 4, this.getSearchBarHeight(), Text.empty());
 
-        textFieldWidget.setPlaceholder(Text.translatable(SEARCH_BY_ID_TRANSLATION_KEY).formatted(Formatting.GRAY));
-        textFieldWidget.setChangedListener((value) -> {
+        this.searchBar.setPlaceholder(Text.translatable(SEARCH_BY_ID_TRANSLATION_KEY).formatted(Formatting.GRAY));
+        this.searchBar.setChangedListener((value) -> {
             this.searchOption = value;
             this.reorderAllEntries();
         });
@@ -72,9 +74,11 @@ public class ActionAdderScreen extends ChildScreen implements UseActionEntryWidg
             this.shownEntries.add(new UseActionEntryWidget.UseActionAdderEntry(this.client, this.widget, new PriorityManager.Entry(id)));
         });
 
-        body.add(textFieldWidget);
-        body.add(this.widget);
-        //this.layout.addFooter(); TODO footer
+        this.body.add(this.searchBar);
+        this.body.add(this.widget);
+        this.layout.addFooter(ButtonWidget.builder(Text.of("close"), (btn) -> {
+            this.close();
+        }).build());
         this.layout.forEachChild(this::addDrawableChild);
         this.initTabNavigation();
     }
@@ -86,8 +90,12 @@ public class ActionAdderScreen extends ChildScreen implements UseActionEntryWidg
 
     @Override
     protected void initTabNavigation() {
-        this.reorderAllEntries();
         this.layout.refreshPositions();
+        this.widget.setWidth(this.width / 2);
+        this.widget.setHeight(this.layout.getContentHeight() - this.getSearchBarHeight() - this.layout.getFooterHeight());
+        this.searchBar.setWidth(this.width / 4);
+        this.body.setPosition(this.width / 4, this.layout.getHeaderHeight());
+        this.reorderAllEntries();
     }
 
     @Override
