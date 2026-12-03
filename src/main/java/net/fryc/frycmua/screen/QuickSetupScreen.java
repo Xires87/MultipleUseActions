@@ -33,8 +33,9 @@ import java.util.function.Supplier;
 @Environment(EnvType.CLIENT)
 public class QuickSetupScreen extends ChildScreen {
 
-    private static final int PADDING_TOP = 6;
-    private static final int PADDING_LEFT = 32;
+    private static final int MARGIN_X = 0;
+    private static final int MARGIN_BOTTOM_DIVISOR = 52;
+    private static final int H_LINE_WIDTH_REDUCTION = 64;
 
     private static final Identifier NULL_ID = Identifier.of(MultipleUseActions.MOD_ID, "null");
 
@@ -90,7 +91,7 @@ public class QuickSetupScreen extends ChildScreen {
         if(this.chosenAction != NULL_ID) {
             GridWidget.Adder adder = this.body.createAdder(4);
 
-            int width = this.layout.getWidth() / 4;
+            int width = 112;
 
             this.createActionInfoRow(adder, width);
             this.createKeybindChoiceRow(adder, width);
@@ -110,7 +111,7 @@ public class QuickSetupScreen extends ChildScreen {
 
 
     protected void initTabNavigation() {
-        this.body.getMainPositioner().marginX(4).marginBottom(this.height / 52).alignHorizontalCenter();
+        this.body.getMainPositioner().marginX(MARGIN_X).marginBottom(this.height / MARGIN_BOTTOM_DIVISOR).alignHorizontalCenter().alignVerticalCenter();
         this.layout.refreshPositions();
     }
 
@@ -177,7 +178,7 @@ public class QuickSetupScreen extends ChildScreen {
         adder.add(icon, 2);
         adder.add(text, 2);
 
-        adder.add(new HorizontalLineWidget(this.width - this.width / 8, 0xFFFFFFFF), 4);
+        adder.add(createHorizontalLine(width * 4 - H_LINE_WIDTH_REDUCTION), 4);
 
         this.actionInfoWidgets.add(icon);
         this.actionInfoWidgets.add(text);
@@ -295,7 +296,7 @@ public class QuickSetupScreen extends ChildScreen {
 
         ButtonWidget skip = ButtonWidget.builder(SKIP_BUTTON, button -> this.updateChosenAction()).build();
 
-        adder.add(new HorizontalLineWidget(this.width - this.width / 8, 0xFFFFFFFF), 4);
+        adder.add(createHorizontalLine(width * 4 - H_LINE_WIDTH_REDUCTION), 4);
 
         adder.add(skip, 2);
         adder.add(confirm, 2);
@@ -348,6 +349,10 @@ public class QuickSetupScreen extends ChildScreen {
         });
         
         return btn;
+    }
+
+    private static HorizontalLineWidget createHorizontalLine(int width) {
+        return new HorizontalLineWidget(width, 0xFFFFFFFF);
     }
 
     @Environment(EnvType.CLIENT)
