@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fryc.frycmua.util.client.ActionSetupHelper;
 import net.fryc.frycmua.util.client.FileHelper;
+import net.fryc.frycmua.util.client.screen.SharedConstants;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.*;
@@ -19,7 +20,6 @@ import java.util.Map;
 public class ActionDemandScreen extends ChildScreen {
 
     private static final Text TITLE_TEXT = Text.translatable("text.frycmua.action_demand");
-    private static final Text BUTTON_QUICK_SETUP = Text.translatable("button.frycmua.quick_setup");
     private static final Text BUTTON_IGNORE = Text.translatable("button.frycmua.ignore");
     private static final Text BUTTON_LATER = Text.translatable("button.frycmua.later");
 
@@ -59,7 +59,7 @@ public class ActionDemandScreen extends ChildScreen {
         gridWidget.getMainPositioner().marginX(4).marginBottom(4).alignHorizontalCenter();
         GridWidget.Adder adder = gridWidget.createAdder(3);
 
-        ButtonWidget quickSetupButton = ButtonWidget.builder(BUTTON_QUICK_SETUP, (button) -> {
+        ButtonWidget quickSetupButton = ButtonWidget.builder(SharedConstants.BUTTON_QUICK_SETUP, (button) -> {
             List<Identifier> list = List.copyOf(this.demandedActions.keySet());
             ActionSetupHelper.ACTIONS_TO_SETUP.addAll(list);
             this.client.setScreen(new QuickSetupScreen(this.parent, list));

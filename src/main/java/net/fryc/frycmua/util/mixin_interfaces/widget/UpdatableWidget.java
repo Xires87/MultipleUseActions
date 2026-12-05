@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 
-// for CyclingButtonWidget and ClickableWidget
+// for ClickableWidget
 @Environment(EnvType.CLIENT)
 public interface UpdatableWidget {
 

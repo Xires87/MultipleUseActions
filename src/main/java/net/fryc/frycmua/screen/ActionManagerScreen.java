@@ -8,6 +8,7 @@ import net.fryc.frycmua.action.client.PriorityManager;
 import net.fryc.frycmua.keybind.ModKeybinds;
 import net.fryc.frycmua.screen.widget.UseActionEntryWidget;
 import net.fryc.frycmua.util.client.ActionSetupHelper;
+import net.fryc.frycmua.util.client.screen.SharedConstants;
 import net.fryc.frycmua.util.mixin_interfaces.player.client.HoldsActionManager;
 import net.fryc.frycmua.util.mixin_interfaces.widget.UpdatableWidget;
 import net.minecraft.client.gui.DrawContext;
@@ -30,7 +31,7 @@ public class ActionManagerScreen extends ChildScreen implements UseActionEntryWi
     private static final String DEFAULT_BEHAVIOUR_TRANSLATION_KEY = "text.frycmua.default_behaviour";
     private static final String SWITCH_PRIORITY_TRANSLATION_KEY = "text.frycmua.switch_priority";
     private static final String ENTRIES_EMPTY_TRANSLATION_KEY = "text.frycmua.entries_empty";
-    private static final String ADD_MISSING_ACTIONS_TRANSLATION_KEY = "text.frycmua.add_missing_actions";
+    private static final String ADD_ACTIONS_TRANSLATION_KEY = "text.frycmua.add_actions";
     private static final String DUPLICATE_USE_ACTION_TRANSLATION_KEY = "text.frycmua.duplicate_use_action";
     private static final String REMOVE_USE_ACTION_TRANSLATION_KEY = "text.frycmua.remove_use_action";
     private static final String DELETE_UNKNOWN_ACTIONS_TRANSLATION_KEY = "text.frycmua.delete_unknown_actions";
@@ -40,8 +41,6 @@ public class ActionManagerScreen extends ChildScreen implements UseActionEntryWi
     private static final String SHOW_ACTION_TRANSLATION_KEY = "text.frycmua.show_action";
 
     private static final String ADD_NEW_KEYBIND_TRANSLATION_KEY = "button.frycmua.add_new_keybind";
-    private static final String NAVIGATE_LEFT_TRANSLATION_KEY = "button.frycmua.navigate_left";
-    private static final String NAVIGATE_RIGHT_TRANSLATION_KEY = "button.frycmua.navigate_right";
 
     private static final Identifier ICON_NAVIGATE_LEFT = Identifier.of(MultipleUseActions.MOD_ID, "icon/navigate_left");
     private static final Identifier ICON_NAVIGATE_RIGHT = Identifier.of(MultipleUseActions.MOD_ID, "icon/navigate_right");
@@ -54,6 +53,7 @@ public class ActionManagerScreen extends ChildScreen implements UseActionEntryWi
     private static final int TEXT_BUTTON_PADDING = 5;
 
     private UseActionEntryWidget widget;
+    private AxisGridWidget rightPanel;
     private TextFieldWidget searchBar;
     private PriorityManager selectedPriorityManager;
     private int selectedGrid = 0;
@@ -140,6 +140,13 @@ public class ActionManagerScreen extends ChildScreen implements UseActionEntryWi
         this.widget.setSelected(null);
         this.addAllEntries();
         this.refreshFilterOptions();
+        this.updateRightPanel();
+    }
+
+    @Override
+    public void onEntryClick(UseActionEntryWidget.UseActionEntry entry) {
+        this.widget.setSelected(entry);
+        this.updateRightPanel();
     }
 
     public void addAllEntries() {
@@ -176,7 +183,7 @@ public class ActionManagerScreen extends ChildScreen implements UseActionEntryWi
     private void createNavigationTab() {
         this.lastRowWidth = 0;
 
-        TextIconButtonWidget navigateLeftButton = TextIconButtonWidget.builder(Text.translatable(NAVIGATE_LEFT_TRANSLATION_KEY), btn -> {
+        TextIconButtonWidget navigateLeftButton = TextIconButtonWidget.builder(Text.translatable(SharedConstants.NAVIGATE_LEFT_TRANSLATION_KEY), btn -> {
             this.jumpToNavigationGrid(-1);
         }, true).width(20).texture(ICON_NAVIGATE_LEFT, 15, 15).build();
         navigateLeftButton.setPosition(5, 20);
@@ -185,7 +192,7 @@ public class ActionManagerScreen extends ChildScreen implements UseActionEntryWi
 
         this.createKeybindChoiceButtons();
 
-        TextIconButtonWidget navigateRightButton = TextIconButtonWidget.builder(Text.translatable(NAVIGATE_RIGHT_TRANSLATION_KEY), btn -> {
+        TextIconButtonWidget navigateRightButton = TextIconButtonWidget.builder(Text.translatable(SharedConstants.NAVIGATE_RIGHT_TRANSLATION_KEY), btn -> {
             this.jumpToNavigationGrid(1);
         }, true).width(20).texture(ICON_NAVIGATE_RIGHT, 15, 15).build();
         navigateRightButton.setPosition(this.width - 25, 20);
@@ -253,7 +260,7 @@ public class ActionManagerScreen extends ChildScreen implements UseActionEntryWi
                     this.client.setScreen(this);
                 }
             }, Text.empty(), Text.translatable(U_SURE_U_WANT_KEYBIND_TRANSLATION_KEY)));
-        }, true).width(20).texture(ConfirmWithNumberScreen.ICON_ADD, 15, 15).build();
+        }, true).width(20).texture(SharedConstants.ICON_ADD, 15, 15).build();
         this.keybindChoiceButtons.add(addNewKeyBind);
 
         this.keybindChoiceButtons.forEach(this::addButtonToLastNavigationGrid);
@@ -361,25 +368,20 @@ public class ActionManagerScreen extends ChildScreen implements UseActionEntryWi
     }
 
     private void createRightPanel() {
-        AxisGridWidget verticalGrid = new AxisGridWidget(this.width / 4 + 10, this.getHeaderHeight(), this.width / 4 - PADDING_LEFT, this.getBodyHeight() - 10, AxisGridWidget.DisplayAxis.VERTICAL);
+        this.rightPanel = new AxisGridWidget(this.width / 4 + 10, this.getHeaderHeight(), this.width / 4 - PADDING_LEFT, this.getBodyHeight() - 10, AxisGridWidget.DisplayAxis.VERTICAL);
 
-        ButtonWidget addMissingActionsBtn = ButtonWidget.builder(Text.translatable(ADD_MISSING_ACTIONS_TRANSLATION_KEY), (btn) -> {
-            /*
-            if(!this.isActionPriorityDefault()) {
-                this.selectedPriorityManager.addOtherUseActions();
-                this.reorderAllEntries();
-            }
-
-             */// TODO zmienic nazwe guzika
+        ButtonWidget addActionBtn = ButtonWidget.builder(Text.translatable(ADD_ACTIONS_TRANSLATION_KEY), (btn) -> {
             this.client.setScreen(new ActionAdderScreen(this, this.getSelectedPriorityManager()));
-        }).size(verticalGrid.getWidth(), 20).build();
+        }).size(this.rightPanel.getWidth(), 20).build();
 
         ButtonWidget delUnknownActionsBtn = ButtonWidget.builder(Text.translatable(DELETE_UNKNOWN_ACTIONS_TRANSLATION_KEY), (btn) -> {
             if(!this.isActionPriorityDefault()) {
                 this.selectedPriorityManager.deleteInvalidActions();
                 this.reorderAllEntries();
             }
-        }).size(verticalGrid.getWidth(), 20).build();
+
+            this.updateRightPanel();
+        }).size(this.rightPanel.getWidth(), 20).build();
 
         ButtonWidget duplicateUseAction = ButtonWidget.builder(Text.translatable(DUPLICATE_USE_ACTION_TRANSLATION_KEY), (btn) -> {
             if(this.widget.getSelectedOrNull() != null) {
@@ -388,7 +390,12 @@ public class ActionManagerScreen extends ChildScreen implements UseActionEntryWi
                 this.widget.children().add(this.widget.children().indexOf(this.widget.getSelectedOrNull()), new UseActionEntryWidget.OrderedUseActionEntry(this.client, this.widget, entry));
                 this.refreshFilterOptions();
             }
-        }).size(verticalGrid.getWidth(), 20).build();
+
+            this.updateRightPanel();
+        }).size(this.rightPanel.getWidth(), 20).build();
+        ((UpdatableWidget) duplicateUseAction).setUpdateFunction(() -> {
+            duplicateUseAction.active = this.widget.getSelectedOrNull() != null;
+        });
 
         ButtonWidget removeUseAction = ButtonWidget.builder(Text.translatable(REMOVE_USE_ACTION_TRANSLATION_KEY), (btn) -> {
             if(this.widget.getSelectedOrNull() != null) {
@@ -397,15 +404,24 @@ public class ActionManagerScreen extends ChildScreen implements UseActionEntryWi
                 this.widget.setSelected(null);
                 this.refreshFilterOptions();
             }
-        }).size(verticalGrid.getWidth(), 20).build();
 
-        verticalGrid.add(addMissingActionsBtn);
-        verticalGrid.add(duplicateUseAction);
-        verticalGrid.add(delUnknownActionsBtn);
-        verticalGrid.add(removeUseAction);
-        verticalGrid.refreshPositions();
+            this.updateRightPanel();
+        }).size(this.rightPanel.getWidth(), 20).build();
+        ((UpdatableWidget) removeUseAction).setUpdateFunction(() -> {
+            removeUseAction.active = this.widget.getSelectedOrNull() != null;
+        });
 
-        verticalGrid.forEachChild(this::addDrawableChild);
+        this.rightPanel.add(addActionBtn);
+        this.rightPanel.add(removeUseAction);
+        this.rightPanel.add(duplicateUseAction);
+        this.rightPanel.add(delUnknownActionsBtn);
+        this.rightPanel.refreshPositions();
+
+        this.rightPanel.forEachChild(this::addDrawableChild);
+    }
+
+    private void updateRightPanel() {
+        this.rightPanel.forEachChild(child -> ((UpdatableWidget) child).update());
     }
 
     private void createBottomNavigationButtons() {

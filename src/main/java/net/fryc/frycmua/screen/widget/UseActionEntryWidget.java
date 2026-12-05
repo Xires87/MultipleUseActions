@@ -6,6 +6,7 @@ import net.fryc.frycmua.MultipleUseActions;
 import net.fryc.frycmua.action.client.ActionPriority;
 import net.fryc.frycmua.action.client.PriorityManager;
 import net.fryc.frycmua.screen.UseActionEntryWidgetHolder;
+import net.fryc.frycmua.util.client.screen.SharedConstants;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
@@ -379,18 +380,14 @@ public class UseActionEntryWidget extends EntryListWidget<UseActionEntryWidget.U
     @Environment(EnvType.CLIENT)
     public static class UseActionAdderEntry extends UseActionEntry {
 
-        private static final Identifier PLUS_ICON = Identifier.of(MultipleUseActions.MOD_ID, "icon/add");
-        private static final Identifier MINUS_ICON = Identifier.of(MultipleUseActions.MOD_ID, "icon/delete");
-
         public UseActionAdderEntry(MinecraftClient client, UseActionEntryWidget parent, PriorityManager.Entry action) {
             super(client, parent, action);
         }
 
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
-            if (mouseX - (double)this.parent.getRowLeft() <= this.parent.getRowWidth()) {
-                this.highlighted = !this.highlighted;// todo bede zbieral zhighlightowane i wrzucal do managera albo quick setupa odpalal
-            }
+            this.highlighted = !this.highlighted;
+            this.parent.screen.onEntryClick(this);
 
             return false;
         }
@@ -400,7 +397,7 @@ public class UseActionEntryWidget extends EntryListWidget<UseActionEntryWidget.U
             super.render(context, index, y, x, entryWidth, entryHeight, mouseX, mouseY, hovered, tickDelta);
             if(hovered) {
                 context.drawGuiTexture(
-                        this.isHighlighted() ? MINUS_ICON : PLUS_ICON,
+                        this.isHighlighted() ? SharedConstants.ICON_REMOVE : SharedConstants.ICON_ADD,
                         x + 1 + SMALL_TEXTURE_WIDTH / 2,
                         y + 1 + SMALL_TEXTURE_HEIGHT / 2,
                         SMALL_TEXTURE_WIDTH,
@@ -448,7 +445,7 @@ public class UseActionEntryWidget extends EntryListWidget<UseActionEntryWidget.U
 
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
-            this.parent.setSelected(this);
+            this.parent.screen.onEntryClick(this);
 
             return true;
         }

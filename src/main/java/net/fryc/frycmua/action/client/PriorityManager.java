@@ -39,7 +39,7 @@ public class PriorityManager {
     public PriorityManager(ActionPriority actionPriority, List<PriorityManager.Entry> entries, boolean switchable, ShowAction shouldShowCurrentAction) {
         this.actionPriority = actionPriority;
         this.unknownEntries = new HashSet<>();
-        this.entries = new ArrayList<>(this.actionPriority.addOtherUseActions(entries));
+        this.entries = new ArrayList<>(entries);
         this.switchable = switchable;
         this.shouldShowCurrentAction = shouldShowCurrentAction;
     }

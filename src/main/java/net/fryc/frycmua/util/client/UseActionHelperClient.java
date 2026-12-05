@@ -5,11 +5,13 @@ import net.fabricmc.api.Environment;
 import net.fryc.frycmua.action.client.PriorityManager;
 import net.fryc.frycmua.keybind.ModKeybinds;
 import net.fryc.frycmua.util.mixin_interfaces.item.HoldsUseActions;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
 
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -30,5 +32,11 @@ public class UseActionHelperClient {
 
     public static PriorityManager getPriorityManager(KeyBinding keyBinding) {
         return Optional.ofNullable(ModKeybinds.MUA_ADDITIONAL_USE_KEYS.get(keyBinding)).orElse(PriorityManager.DEFAULT_PRIORITY_MANAGER);
+    }
+
+    public static KeyBinding getKeybind(PriorityManager manager) {
+        return ModKeybinds.MUA_ADDITIONAL_USE_KEYS.entrySet().stream().filter(entry -> {
+            return entry.getValue().equals(manager);
+        }).findFirst().map(Map.Entry::getKey).orElse(MinecraftClient.getInstance().options.useKey);
     }
 }

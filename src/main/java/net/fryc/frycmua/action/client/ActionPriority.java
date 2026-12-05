@@ -21,16 +21,6 @@ public enum ActionPriority {
         }
 
         @Override
-        public List<Identifier> getAllPartiallyOrderedUseActions() {
-            return List.of();
-        }
-
-        @Override
-        public List<PriorityManager.Entry> addOtherUseActions(List<PriorityManager.Entry> existingActions) {
-            return existingActions;
-        }
-
-        @Override
         public String getTranslationKey() {
             return "text.frycmua.action_priority.default";
         }
@@ -54,41 +44,31 @@ public enum ActionPriority {
         }
 
         @Override
-        public List<Identifier> getAllPartiallyOrderedUseActions() {
-            ArrayList<Identifier> list = new ArrayList<>();
-            //list.add(DefaultUseActions.USE_ON_ENTITY_DEFAULT);
-            //list.add(DefaultUseActions.USE_ON_BLOCK_DEFAULT);
-            //list.add(DefaultUseActions.USE_DEFAULT);
-            list.addAll(UseActionRegistries.getRegisteredUseOnEntityActions().keySet());
-            list.addAll(UseActionRegistries.getRegisteredUseOnBlockActions().keySet());
-            list.addAll(UseActionRegistries.getRegisteredUseActions().keySet());
-
-            return List.copyOf(list);
-        }
-
-        @Override
-        public List<PriorityManager.Entry> addOtherUseActions(List<PriorityManager.Entry> existingActions) {
-            ArrayList<PriorityManager.Entry> newList = new ArrayList<>(existingActions);
-            this.getAllPartiallyOrderedUseActions().stream().filter(id -> {
-                return newList.stream().noneMatch(entry -> entry.getActionId().equals(id));
-            }).forEach(id -> {
-                newList.add(new PriorityManager.Entry(id, false));
-            });
-
-            return newList;
-        }
-
-        @Override
         public String getTranslationKey() {
             return "text.frycmua.action_priority.mixed";
         }
     };
 
     public abstract List<Identifier> getOrderedUseActions(ItemStack mainStack, ItemStack offStack, List<PriorityManager.Entry> managerActions);
-
-    public abstract List<Identifier> getAllPartiallyOrderedUseActions();
-
-    public abstract List<PriorityManager.Entry> addOtherUseActions(List<PriorityManager.Entry> existingActions);
-
     public abstract String getTranslationKey();
+
+    public List<Identifier> getAllPartiallyOrderedUseActions() {
+        ArrayList<Identifier> list = new ArrayList<>();
+        list.addAll(UseActionRegistries.getRegisteredUseOnEntityActions().keySet());
+        list.addAll(UseActionRegistries.getRegisteredUseOnBlockActions().keySet());
+        list.addAll(UseActionRegistries.getRegisteredUseActions().keySet());
+
+        return List.copyOf(list);
+    }
+
+    public List<PriorityManager.Entry> addOtherUseActions(List<PriorityManager.Entry> existingActions) {
+        ArrayList<PriorityManager.Entry> newList = new ArrayList<>(existingActions);
+        this.getAllPartiallyOrderedUseActions().stream().filter(id -> {
+            return newList.stream().noneMatch(entry -> entry.getActionId().equals(id));
+        }).forEach(id -> {
+            newList.add(new PriorityManager.Entry(id, false));
+        });
+
+        return newList;
+    }
 }
