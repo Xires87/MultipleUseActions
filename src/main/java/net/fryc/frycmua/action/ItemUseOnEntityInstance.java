@@ -10,6 +10,8 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.EntityHitResult;
 
+import java.util.function.Predicate;
+
 public class ItemUseOnEntityInstance extends UseInstance {
 
 
@@ -24,13 +26,29 @@ public class ItemUseOnEntityInstance extends UseInstance {
             ItemOnStoppedUsing onStoppedUsing,
             ItemFinishUsing finishUsing,
             ItemMaxUseTime maxUseTime,
-            ItemUseAction useAction,
+            ItemUseAnim useAnim,
+            ItemUseOnRelease useOnRelease,
+            QuadPredicate<PlayerEntity, Entity, EntityHitResult, Hand> available,
+            Predicate<ItemStack> shouldAppear
+    ) {
+        super(classLevel, allowSubclasses, tickUsage, onStoppedUsing, finishUsing, maxUseTime, useAnim, useOnRelease, shouldAppear);
+        this.useOnEntity = useOnEntity;
+        this.available = available;
+    }
+
+    public ItemUseOnEntityInstance(
+            Class<?> classLevel,
+            boolean allowSubclasses,
+            ItemUseOnEntity useOnEntity,
+            ItemTickUsage tickUsage,
+            ItemOnStoppedUsing onStoppedUsing,
+            ItemFinishUsing finishUsing,
+            ItemMaxUseTime maxUseTime,
+            ItemUseAnim useAnim,
             ItemUseOnRelease useOnRelease,
             QuadPredicate<PlayerEntity, Entity, EntityHitResult, Hand> available
     ) {
-        super(classLevel, allowSubclasses, tickUsage, onStoppedUsing, finishUsing, maxUseTime, useAction, useOnRelease);
-        this.useOnEntity = useOnEntity;
-        this.available = available;
+        this(classLevel, allowSubclasses, useOnEntity, tickUsage, onStoppedUsing, finishUsing, maxUseTime, useAnim, useOnRelease, available, (stack) -> true);
     }
 
 
@@ -38,8 +56,18 @@ public class ItemUseOnEntityInstance extends UseInstance {
         return this.useOnEntity;
     }
 
-    public QuadPredicate<PlayerEntity, Entity, EntityHitResult, Hand> isAvailable() {
-        return this.available;
+
+    /**
+     * This method is meant to be used as a final client-sided check and preparation for the actual use attempt
+     *
+     * @param player player that is about to use this action
+     * @param entity targeted entity
+     * @param entityHitResult hit result
+     * @param hand chosen hand
+     * @return the result of 'available' QuadPredicate
+     */
+    public boolean isAvailable(PlayerEntity player, Entity entity, EntityHitResult entityHitResult, Hand hand) {
+        return this.available.test(player, entity, entityHitResult, hand);
     }
 
 

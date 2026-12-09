@@ -132,42 +132,11 @@ abstract class MinecraftClientMixin {
                     // checking for use
                     switch (instance) {
                         case null -> {
-                            /*
-                            if(id.equals(DefaultUseActions.USE_DEFAULT)) {
-                                if(this.performUseAction(id, hand)) {
-                                    return true;
-                                }
-                            }
-                            else if(id.equals(DefaultUseActions.USE_ON_BLOCK_DEFAULT)) {
-                                if(this.crosshairTarget.getType() == HitResult.Type.BLOCK) {
-                                    BlockHitResult blockHitResult = (BlockHitResult) this.crosshairTarget;
-
-                                    if(this.performUseOnBlockAction(id, hand, blockHitResult, stack)) {
-                                        return true;
-                                    }
-                                }
-                            }
-                            else if(id.equals(DefaultUseActions.USE_ON_ENTITY_DEFAULT)) {
-                                if(this.crosshairTarget.getType() == HitResult.Type.ENTITY) {
-                                    EntityHitResult entityHitResult = (EntityHitResult) this.crosshairTarget;
-                                    Entity entity = entityHitResult.getEntity();
-
-                                    if(performUseOnEntityAction(id, hand, entityHitResult, entity)) {
-                                        return true;
-                                    }
-                                }
-                            }
-                            else {
-                                ((SelectsUseAction) this.player).setSelectedUseAction(DefaultUseActions.DEFAULT);
-                                return false;
-                            }
-
-                             */
                             ((SelectsUseAction) this.player).setSelectedUseAction(DefaultUseActions.DEFAULT);
                             return false;
                         }
                         case ItemUseInstance useInstance -> {
-                            if(useInstance.isAvailable().test(this.player, hand)) {
+                            if(useInstance.isAvailable(this.player, hand)) {
                                 if(this.performUseAction(id, hand)) {
                                     return true;
                                 }
@@ -177,7 +146,7 @@ abstract class MinecraftClientMixin {
                             if(this.crosshairTarget.getType() == HitResult.Type.BLOCK) {
                                 BlockHitResult blockHitResult = (BlockHitResult) this.crosshairTarget;
 
-                                if(useInstance.isAvailable().test(this.player, blockHitResult, hand)) {
+                                if(useInstance.isAvailable(this.player, blockHitResult, hand)) {
                                     if(this.performUseOnBlockAction(id, hand, blockHitResult, stack)) {
                                         return true;
                                     }
@@ -189,7 +158,7 @@ abstract class MinecraftClientMixin {
                                 EntityHitResult entityHitResult = (EntityHitResult) this.crosshairTarget;
                                 Entity entity = entityHitResult.getEntity();
 
-                                if(useInstance.isAvailable().test(this.player, entity, entityHitResult, hand)) {
+                                if(useInstance.isAvailable(this.player, entity, entityHitResult, hand)) {
                                     if(performUseOnEntityAction(id, hand, entityHitResult, entity)) {
                                         return true;
                                     }
@@ -210,7 +179,7 @@ abstract class MinecraftClientMixin {
 
     private static boolean canUseItem(ItemStack stack, World world, Identifier useInstanceId){
         return stack.isItemEnabled(world.getEnabledFeatures()) && (
-                ((HoldsUseActions) stack.getItem()).getUseInstance(useInstanceId) != null || DefaultUseActions.DEFAULT_IDS.contains(useInstanceId)
+                ((HoldsUseActions) stack.getItem()).getUseInstance(useInstanceId) != null || useInstanceId.equals(DefaultUseActions.DEFAULT)
         );
     }
 

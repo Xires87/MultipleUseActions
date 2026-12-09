@@ -9,6 +9,8 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 
+import java.util.function.Predicate;
+
 public class ItemUseOnBlockInstance extends UseInstance {
 
     private final ItemUseOnBlock useOnBlock;
@@ -22,13 +24,29 @@ public class ItemUseOnBlockInstance extends UseInstance {
             ItemOnStoppedUsing onStoppedUsing,
             ItemFinishUsing finishUsing,
             ItemMaxUseTime maxUseTime,
-            ItemUseAction useAction,
+            ItemUseAnim useAnim,
+            ItemUseOnRelease useOnRelease,
+            TriPredicate<PlayerEntity, BlockHitResult, Hand> available,
+            Predicate<ItemStack> shouldAppear
+    ) {
+        super(classLevel, allowSubclasses, tickUsage, onStoppedUsing, finishUsing, maxUseTime, useAnim, useOnRelease, shouldAppear);
+        this.useOnBlock = useOnBlock;
+        this.available = available;
+    }
+
+    public ItemUseOnBlockInstance(
+            Class<?> classLevel,
+            boolean allowSubclasses,
+            ItemUseOnBlock useOnBlock,
+            ItemTickUsage tickUsage,
+            ItemOnStoppedUsing onStoppedUsing,
+            ItemFinishUsing finishUsing,
+            ItemMaxUseTime maxUseTime,
+            ItemUseAnim useAnim,
             ItemUseOnRelease useOnRelease,
             TriPredicate<PlayerEntity, BlockHitResult, Hand> available
     ) {
-        super(classLevel, allowSubclasses, tickUsage, onStoppedUsing, finishUsing, maxUseTime, useAction, useOnRelease);
-        this.useOnBlock = useOnBlock;
-        this.available = available;
+        this(classLevel, allowSubclasses, useOnBlock, tickUsage, onStoppedUsing, finishUsing, maxUseTime, useAnim, useOnRelease, available, (stack) -> true);
     }
 
 
@@ -36,8 +54,16 @@ public class ItemUseOnBlockInstance extends UseInstance {
         return this.useOnBlock;
     }
 
-    public TriPredicate<PlayerEntity, BlockHitResult, Hand> isAvailable() {
-        return this.available;
+    /**
+     * This method is meant to be used as a final client-sided check and preparation for the actual use attempt
+     *
+     * @param player player that is about to use this action
+     * @param blockHitResult hit result
+     * @param hand chosen hand
+     * @return the result of 'available' TriPredicate
+     */
+    public boolean isAvailable(PlayerEntity player, BlockHitResult blockHitResult, Hand hand) {
+        return this.available.test(player, blockHitResult, hand);
     }
 
 

@@ -1,27 +1,17 @@
 package net.fryc.frycmua.action;
 
-import com.google.common.collect.BiMap;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fryc.frycmua.MultipleUseActions;
 import net.fryc.frycmua.network.payload.CancelInteractionPayload;
-import net.fryc.frycmua.util.mixin_interfaces.item.AxeItemAccessor;
 import net.fryc.frycmua.util.mixin_interfaces.player.SelectsUseAction;
-import net.minecraft.advancement.criterion.Criteria;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Oxidizable;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.FoodComponent;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.*;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.*;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraft.world.event.GameEvent;
 
-import java.util.Optional;
 import java.util.Set;
 
 public class DefaultUseActions {
@@ -76,36 +66,11 @@ public class DefaultUseActions {
     public static final ItemUseOnBlockInstance BLOCK_STRIP = new ItemUseOnBlockInstance(
             AxeItem.class,
             true,
-            context -> {
-                try {
-                    // useOnBlock = method_7884
-                    if(context.getStack().getItem().getClass().getMethod("method_7884", ItemUsageContext.class).getDeclaringClass().equals(AxeItem.class)) {
-                        World world = context.getWorld();
-                        BlockPos blockPos = context.getBlockPos();
-                        PlayerEntity playerEntity = context.getPlayer();
-                        Optional<BlockState> optional = ((AxeItemAccessor) context.getStack().getItem()).frycmua$tryStrip(world, blockPos, playerEntity, world.getBlockState(blockPos));
-                        if (optional.isEmpty()) {
-                            return ActionResult.PASS;
-                        } else {
-                            ItemStack itemStack = context.getStack();
-                            if (playerEntity instanceof ServerPlayerEntity) {
-                                Criteria.ITEM_USED_ON_BLOCK.trigger((ServerPlayerEntity)playerEntity, blockPos, itemStack);
-                            }
+            (context) -> {
+                ActionResult result = DefaultUseActions.defaultUseOnBlock(context);
+                ((SelectsUseAction) context.getPlayer()).setShouldBlockInteractionBeCancelled(false);
 
-                            world.setBlockState(blockPos, (BlockState)optional.get(), 11);
-                            world.emitGameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Emitter.of(playerEntity, (BlockState)optional.get()));
-                            if (playerEntity != null) {
-                                itemStack.damage(1, playerEntity, LivingEntity.getSlotForHand(context.getHand()));
-                            }
-
-                            return ActionResult.success(world.isClient);
-                        }
-                    }
-                } catch (NoSuchMethodException e) {
-                    MultipleUseActions.LOGGER.error("Failed to get useOnBlock method", e);
-                }
-
-                return DefaultUseActions.defaultUseOnBlock(context);
+                return result;
             },
             DefaultUseActions::defaultItemUsageTick,
             DefaultUseActions::defaultOnStoppedUsingItem,
@@ -116,12 +81,24 @@ public class DefaultUseActions {
             (player, blockHitResult, hand) -> {
                 if(!(player.getStackInHand(hand).getItem() instanceof AxeItem)) return false;
 
-                BlockState state = player.getWorld().getBlockState(blockHitResult.getBlockPos());
-                boolean isLog = ((AxeItemAccessor) player.getStackInHand(hand).getItem()).frycmua$getStrippedLogsMap().containsKey(state.getBlock());
+                if(player.getWorld().isClient()) {
+                    ((SelectsUseAction) player).setShouldBlockInteractionBeCancelled(true);
+                    ClientPlayNetworking.send(new CancelInteractionPayload(true));
+                }
 
-                return isLog || Oxidizable.getDecreasedOxidationState(state).isPresent() || Optional.ofNullable(
-                        (Block)((BiMap<?, ?>)HoneycombItem.WAXED_TO_UNWAXED_BLOCKS.get()).get(state.getBlock())
-                ).map((block) -> block.getStateWithProperties(state)).isPresent();
+                return true;
+            },
+            (stack) -> {
+                try {
+                    // useOnBlock = method_7884
+                    if(!stack.getItem().getClass().getMethod("method_7884", ItemUsageContext.class).getDeclaringClass().equals(AxeItem.class)) {
+                        return false;
+                    }
+                } catch (NoSuchMethodException e) {
+                    MultipleUseActions.LOGGER.error("Failed to get useOnBlock method", e);
+                }
+
+                return true;
             }
     );
 
@@ -204,7 +181,8 @@ public class DefaultUseActions {
             (player, hand) -> {
                 FoodComponent foodComponent = player.getStackInHand(hand).get(DataComponentTypes.FOOD);
                 return foodComponent != null && player.canConsume(foodComponent.canAlwaysEat());
-            }
+            },
+            (stack) -> stack.get(DataComponentTypes.FOOD) != null
     );
 
     public static final ItemUseInstance BLOCK = new ItemUseInstance(

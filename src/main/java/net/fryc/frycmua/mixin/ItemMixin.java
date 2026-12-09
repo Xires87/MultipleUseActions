@@ -27,29 +27,21 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 
 import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 
 @Mixin(Item.class)
 abstract class ItemMixin implements ItemConvertible, ExecutesUseActions, HoldsUseActions, UseActionRegistry {
 
     @Unique
-    private final HashMap<Identifier, ItemUseInstance> availableItemUseActions = new HashMap<>();//initHashMapWithDefaultValue(DefaultUseActions.USE_DEFAULT);
+    private final HashMap<Identifier, ItemUseInstance> availableItemUseActions = new HashMap<>();
 
     @Unique
-    private final HashMap<Identifier, ItemUseOnBlockInstance> availableItemUseOnBlockActions = new HashMap<>();//initHashMapWithDefaultValue(DefaultUseActions.USE_ON_BLOCK_DEFAULT);
+    private final HashMap<Identifier, ItemUseOnBlockInstance> availableItemUseOnBlockActions = new HashMap<>();
 
     @Unique
-    private final HashMap<Identifier, ItemUseOnEntityInstance> availableItemUseOnEntityActions = new HashMap<>();//initHashMapWithDefaultValue(DefaultUseActions.USE_ON_ENTITY_DEFAULT);
+    private final HashMap<Identifier, ItemUseOnEntityInstance> availableItemUseOnEntityActions = new HashMap<>();
 
-    /*
-    private static <T> HashMap<Identifier, T> initHashMapWithDefaultValue(Identifier id){
-        HashMap<Identifier, T> map = new HashMap<>();
-        //map.put(id, null);
-
-        return map;
-    }
-
-     */
 
     @Shadow
     public abstract TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand);
@@ -120,21 +112,27 @@ abstract class ItemMixin implements ItemConvertible, ExecutesUseActions, HoldsUs
     }
 
     @Override
-    public Set<Identifier> getAllUseActionIds() {
+    public Set<Identifier> getAllUseActionIds(@Nullable ItemStack stack) {
         ImmutableSet.Builder<Identifier> builder = ImmutableSet.builder();
-        return builder.addAll(this.availableItemUseActions.keySet()).build();
+        return builder.addAll(this.availableItemUseActions.entrySet().stream().filter((entry) -> {
+            return stack == null || entry.getValue().shouldAppear(stack);
+        }).map(Map.Entry::getKey).toList()).build();
     }
 
     @Override
-    public Set<Identifier> getAllUseOnBlockActionIds() {
+    public Set<Identifier> getAllUseOnBlockActionIds(@Nullable ItemStack stack) {
         ImmutableSet.Builder<Identifier> builder = ImmutableSet.builder();
-        return builder.addAll(this.availableItemUseOnBlockActions.keySet()).build();
+        return builder.addAll(this.availableItemUseOnBlockActions.entrySet().stream().filter((entry) -> {
+            return stack == null || entry.getValue().shouldAppear(stack);
+        }).map(Map.Entry::getKey).toList()).build();
     }
 
     @Override
-    public Set<Identifier> getAllUseOnEntityActionIds() {
+    public Set<Identifier> getAllUseOnEntityActionIds(@Nullable ItemStack stack) {
         ImmutableSet.Builder<Identifier> builder = ImmutableSet.builder();
-        return builder.addAll(this.availableItemUseOnEntityActions.keySet()).build();
+        return builder.addAll(this.availableItemUseOnEntityActions.entrySet().stream().filter((entry) -> {
+            return stack == null || entry.getValue().shouldAppear(stack);
+        }).map(Map.Entry::getKey).toList()).build();
     }
 
     @Override

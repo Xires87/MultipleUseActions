@@ -8,6 +8,7 @@ import net.minecraft.util.TypedActionResult;
 import net.minecraft.world.World;
 
 import java.util.function.BiPredicate;
+import java.util.function.Predicate;
 
 public class ItemUseInstance extends UseInstance {
 
@@ -23,13 +24,29 @@ public class ItemUseInstance extends UseInstance {
             ItemOnStoppedUsing onStoppedUsing,
             ItemFinishUsing finishUsing,
             ItemMaxUseTime maxUseTime,
-            ItemUseAction useAction,
+            ItemUseAnim useAction,
+            ItemUseOnRelease useOnRelease,
+            BiPredicate<PlayerEntity, Hand> isAvailable,
+            Predicate<ItemStack> shouldAppear
+    ){
+        super(classLevel, allowSubclasses, tickUsage, onStoppedUsing, finishUsing, maxUseTime, useAction, useOnRelease, shouldAppear);
+        this.use = use;
+        this.isAvailable = isAvailable;
+    }
+
+    public ItemUseInstance(
+            Class<?> classLevel,
+            boolean allowSubclasses,
+            ItemUse use,
+            ItemTickUsage tickUsage,
+            ItemOnStoppedUsing onStoppedUsing,
+            ItemFinishUsing finishUsing,
+            ItemMaxUseTime maxUseTime,
+            ItemUseAnim useAction,
             ItemUseOnRelease useOnRelease,
             BiPredicate<PlayerEntity, Hand> isAvailable
     ){
-        super(classLevel, allowSubclasses, tickUsage, onStoppedUsing, finishUsing, maxUseTime, useAction, useOnRelease);
-        this.use = use;
-        this.isAvailable = isAvailable;
+        this(classLevel, allowSubclasses, use, tickUsage, onStoppedUsing, finishUsing, maxUseTime, useAction, useOnRelease, isAvailable, (stack) -> true);
     }
 
 
@@ -37,8 +54,15 @@ public class ItemUseInstance extends UseInstance {
         return this.use;
     }
 
-    public BiPredicate<PlayerEntity, Hand> isAvailable() {
-        return this.isAvailable;
+    /**
+     * This method is meant to be used as a final client-sided check and preparation for the actual use attempt
+     *
+     * @param player player that is about to use this action
+     * @param hand chosen hand
+     * @return the result of 'isAvailable' BiPredicate
+     */
+    public boolean isAvailable(PlayerEntity player, Hand hand) {
+        return this.isAvailable.test(player, hand);
     }
 
 

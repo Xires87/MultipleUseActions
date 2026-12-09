@@ -7,13 +7,13 @@ import net.minecraft.util.Identifier;
 public class UseActionHelper {
 
     public static boolean shouldUseSelectedUseAction(Identifier selectedAction){
-        return selectedAction != null && !DefaultUseActions.DEFAULT_IDS.contains(selectedAction);
+        return selectedAction != null && !selectedAction.equals(DefaultUseActions.DEFAULT);
     }
 
     public static boolean useActionExists(Identifier useAction) {
         if(useAction == null) return false;
 
-        return DefaultUseActions.DEFAULT_IDS.contains(useAction) ||
+        return !useAction.equals(DefaultUseActions.DEFAULT) ||
                 UseActionRegistries.getRegisteredUseActions().containsKey(useAction) ||
                 UseActionRegistries.getRegisteredUseOnBlockActions().containsKey(useAction) ||
                 UseActionRegistries.getRegisteredUseOnEntityActions().containsKey(useAction);

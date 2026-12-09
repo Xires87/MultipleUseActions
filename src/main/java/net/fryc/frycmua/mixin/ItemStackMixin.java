@@ -216,7 +216,7 @@ abstract class ItemStackMixin implements ComponentHolder, FabricItemStack {
         if(this.muaHolder != null){
             if(this.muaHolder instanceof LivingEntity user) {
                 if(((SelectsUseAction) user).getActiveUseInstance() != null){
-                    return ((SelectsUseAction) user).getActiveUseInstance().getUseAction().getItemUseAction(((ItemStack)(Object) this));
+                    return ((SelectsUseAction) user).getActiveUseInstance().getUseAnim().getItemUseAnim(((ItemStack)(Object) this));
                 }
             }
         }

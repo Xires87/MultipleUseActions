@@ -6,6 +6,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.UseAction;
 import net.minecraft.world.World;
 
+import java.util.function.Predicate;
+
 public abstract class UseInstance {
 
     private final Class<?> classLevel;
@@ -14,8 +16,9 @@ public abstract class UseInstance {
     private final ItemOnStoppedUsing onStoppedUsing;
     private final ItemFinishUsing finishUsing;
     private final ItemMaxUseTime maxUseTime;
-    private final ItemUseAction useAction;
+    private final ItemUseAnim useAnim;
     private final ItemUseOnRelease useOnRelease;
+    private final Predicate<ItemStack> shouldAppear;
 
     public UseInstance(
             Class<?> classLevel,
@@ -24,8 +27,9 @@ public abstract class UseInstance {
             ItemOnStoppedUsing onStoppedUsing,
             ItemFinishUsing finishUsing,
             ItemMaxUseTime maxUseTime,
-            ItemUseAction useAction,
-            ItemUseOnRelease useOnRelease
+            ItemUseAnim useAnim,
+            ItemUseOnRelease useOnRelease,
+            Predicate<ItemStack> shouldAppear
     ){
         this.classLevel = classLevel;
         this.allowSubclasses = allowSubclasses;
@@ -33,8 +37,9 @@ public abstract class UseInstance {
         this.onStoppedUsing = onStoppedUsing;
         this.finishUsing = finishUsing;
         this.maxUseTime = maxUseTime;
-        this.useAction = useAction;
+        this.useAnim = useAnim;
         this.useOnRelease = useOnRelease;
+        this.shouldAppear = shouldAppear;
     }
 
 
@@ -62,12 +67,26 @@ public abstract class UseInstance {
         return this.maxUseTime;
     }
 
-    public ItemUseAction getUseAction() {
-        return this.useAction;
+    public ItemUseAnim getUseAnim() {
+        return this.useAnim;
     }
 
     public ItemUseOnRelease getUseOnRelease() {
         return this.useOnRelease;
+    }
+
+    /**
+     * This method is meant to be used to filter out unwanted use actions.
+     * This is useful when item class does not fully describe if that action is supported.
+     * <p>
+     * A good example is 'minecraft:food_eat' action - targeted class is 'Item', so the action is added to ALL items.
+     * 'shouldAppear' predicate is used here to check if item stack has food component before adding it to the list of possibly available use actions
+     *
+     * @param stack selected item stack
+     * @return the result of 'shouldAppear' BiPredicate
+     */
+    public boolean shouldAppear(ItemStack stack) {
+        return this.shouldAppear.test(stack);
     }
 
 
@@ -112,13 +131,13 @@ public abstract class UseInstance {
     }
 
     @FunctionalInterface
-    public interface ItemUseAction {
+    public interface ItemUseAnim {
         /**
          * This function serves as a replacement for {@link Item#getUseAction(ItemStack)} and is called from {@link ItemStack#getUseAction()} via mixin.
          * <p></p>
          * If you want to call the default method inside this function, do not use {@link ItemStack#getUseAction()}. Use {@link Item#getUseAction(ItemStack)} instead.
          */
-        UseAction getItemUseAction(ItemStack stack);
+        UseAction getItemUseAnim(ItemStack stack);
     }
 
     @FunctionalInterface

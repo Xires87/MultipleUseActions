@@ -20,12 +20,12 @@ public class UseActionHelperClient {
 
     public static Set<Identifier> getAllUseActionsForItems(ItemStack mainStack, ItemStack offStack) {
         HashSet<Identifier> set = new HashSet<>();
-        set.addAll(((HoldsUseActions) mainStack.getItem()).getAllUseActionIds());
-        set.addAll(((HoldsUseActions) offStack.getItem()).getAllUseActionIds());
-        set.addAll(((HoldsUseActions) mainStack.getItem()).getAllUseOnEntityActionIds());
-        set.addAll(((HoldsUseActions) offStack.getItem()).getAllUseOnEntityActionIds());
-        set.addAll(((HoldsUseActions) mainStack.getItem()).getAllUseOnBlockActionIds());
-        set.addAll(((HoldsUseActions) offStack.getItem()).getAllUseOnBlockActionIds());
+        set.addAll(((HoldsUseActions) mainStack.getItem()).getAllUseActionIds(mainStack));
+        set.addAll(((HoldsUseActions) offStack.getItem()).getAllUseActionIds(offStack));
+        set.addAll(((HoldsUseActions) mainStack.getItem()).getAllUseOnEntityActionIds(mainStack));
+        set.addAll(((HoldsUseActions) offStack.getItem()).getAllUseOnEntityActionIds(offStack));
+        set.addAll(((HoldsUseActions) mainStack.getItem()).getAllUseOnBlockActionIds(mainStack));
+        set.addAll(((HoldsUseActions) offStack.getItem()).getAllUseOnBlockActionIds(offStack));
 
         return Set.copyOf(set);
     }
