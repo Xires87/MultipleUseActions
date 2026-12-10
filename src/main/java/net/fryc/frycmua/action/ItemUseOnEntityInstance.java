@@ -26,7 +26,7 @@ public class ItemUseOnEntityInstance extends UseInstance {
             ItemOnStoppedUsing onStoppedUsing,
             ItemFinishUsing finishUsing,
             ItemMaxUseTime maxUseTime,
-            ItemUseAnim useAnim,
+            ItemUseAction useAnim,
             ItemUseOnRelease useOnRelease,
             QuadPredicate<PlayerEntity, Entity, EntityHitResult, Hand> available,
             Predicate<ItemStack> shouldAppear
@@ -44,7 +44,7 @@ public class ItemUseOnEntityInstance extends UseInstance {
             ItemOnStoppedUsing onStoppedUsing,
             ItemFinishUsing finishUsing,
             ItemMaxUseTime maxUseTime,
-            ItemUseAnim useAnim,
+            ItemUseAction useAnim,
             ItemUseOnRelease useOnRelease,
             QuadPredicate<PlayerEntity, Entity, EntityHitResult, Hand> available
     ) {

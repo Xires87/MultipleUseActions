@@ -24,7 +24,7 @@ public class ItemUseOnBlockInstance extends UseInstance {
             ItemOnStoppedUsing onStoppedUsing,
             ItemFinishUsing finishUsing,
             ItemMaxUseTime maxUseTime,
-            ItemUseAnim useAnim,
+            ItemUseAction useAnim,
             ItemUseOnRelease useOnRelease,
             TriPredicate<PlayerEntity, BlockHitResult, Hand> available,
             Predicate<ItemStack> shouldAppear
@@ -42,7 +42,7 @@ public class ItemUseOnBlockInstance extends UseInstance {
             ItemOnStoppedUsing onStoppedUsing,
             ItemFinishUsing finishUsing,
             ItemMaxUseTime maxUseTime,
-            ItemUseAnim useAnim,
+            ItemUseAction useAnim,
             ItemUseOnRelease useOnRelease,
             TriPredicate<PlayerEntity, BlockHitResult, Hand> available
     ) {

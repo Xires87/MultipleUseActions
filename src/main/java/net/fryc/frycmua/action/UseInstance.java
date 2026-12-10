@@ -16,7 +16,7 @@ public abstract class UseInstance {
     private final ItemOnStoppedUsing onStoppedUsing;
     private final ItemFinishUsing finishUsing;
     private final ItemMaxUseTime maxUseTime;
-    private final ItemUseAnim useAnim;
+    private final ItemUseAction useAnim;
     private final ItemUseOnRelease useOnRelease;
     private final Predicate<ItemStack> shouldAppear;
 
@@ -27,7 +27,7 @@ public abstract class UseInstance {
             ItemOnStoppedUsing onStoppedUsing,
             ItemFinishUsing finishUsing,
             ItemMaxUseTime maxUseTime,
-            ItemUseAnim useAnim,
+            ItemUseAction useAnim,
             ItemUseOnRelease useOnRelease,
             Predicate<ItemStack> shouldAppear
     ){
@@ -67,7 +67,7 @@ public abstract class UseInstance {
         return this.maxUseTime;
     }
 
-    public ItemUseAnim getUseAnim() {
+    public ItemUseAction getUseAnim() {
         return this.useAnim;
     }
 
@@ -131,13 +131,13 @@ public abstract class UseInstance {
     }
 
     @FunctionalInterface
-    public interface ItemUseAnim {
+    public interface ItemUseAction {
         /**
          * This function serves as a replacement for {@link Item#getUseAction(ItemStack)} and is called from {@link ItemStack#getUseAction()} via mixin.
          * <p></p>
          * If you want to call the default method inside this function, do not use {@link ItemStack#getUseAction()}. Use {@link Item#getUseAction(ItemStack)} instead.
          */
-        UseAction getItemUseAnim(ItemStack stack);
+        UseAction getItemUseAction(ItemStack stack);
     }
 
     @FunctionalInterface

@@ -24,7 +24,7 @@ public class ItemUseInstance extends UseInstance {
             ItemOnStoppedUsing onStoppedUsing,
             ItemFinishUsing finishUsing,
             ItemMaxUseTime maxUseTime,
-            ItemUseAnim useAction,
+            ItemUseAction useAction,
             ItemUseOnRelease useOnRelease,
             BiPredicate<PlayerEntity, Hand> isAvailable,
             Predicate<ItemStack> shouldAppear
@@ -42,7 +42,7 @@ public class ItemUseInstance extends UseInstance {
             ItemOnStoppedUsing onStoppedUsing,
             ItemFinishUsing finishUsing,
             ItemMaxUseTime maxUseTime,
-            ItemUseAnim useAction,
+            ItemUseAction useAction,
             ItemUseOnRelease useOnRelease,
             BiPredicate<PlayerEntity, Hand> isAvailable
     ){
