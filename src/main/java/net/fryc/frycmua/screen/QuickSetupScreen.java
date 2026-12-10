@@ -16,6 +16,7 @@ import net.fryc.frycmua.util.mixin_interfaces.widget.UpdatableWidget;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.*;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
@@ -23,6 +24,7 @@ import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -49,6 +51,10 @@ public class QuickSetupScreen extends ChildScreen {
     private static final Text NAVIGATE_RIGHT_TRANSLATION_KEY = Text.translatable("button.frycmua.navigate_right");
     private static final Text CONFIRM_BUTTON = Text.translatable("text.frycmua.confirm");
     private static final Text SKIP_BUTTON = Text.translatable("text.frycmua.skip");
+    private static final Text HIGH_PRIORITY_TOOLTIP = Text.translatable("text.frycmua.tooltip.high_priority");
+    private static final Text LOW_PRIORITY_TOOLTIP = Text.translatable("text.frycmua.tooltip.low_priority");
+    private static final Text SWITCH_TOOLTIP = Text.translatable("text.frycmua.tooltip.switch");
+    private static final Text SWITCH_STRICT_TOOLTIP = Text.translatable("text.frycmua.tooltip.switch_strict");
 
     private static final Identifier ICON_NAVIGATE_LEFT = Identifier.of(MultipleUseActions.MOD_ID, "icon/navigate_left");
     private static final Identifier ICON_NAVIGATE_RIGHT = Identifier.of(MultipleUseActions.MOD_ID, "icon/navigate_right");
@@ -158,10 +164,10 @@ public class QuickSetupScreen extends ChildScreen {
 
     private void createSetupOptionRow(GridWidget.Adder adder, int width) {
         ArrayList<CheckboxWidget> prioritySelection = new ArrayList<>();
-        adder.add(this.createSingleChoiceCheckbox(OPTION_PRIORITY_HIGH, prioritySelection, SetupOption.HIGH));
-        adder.add(this.createSingleChoiceCheckbox(OPTION_PRIORITY_LOW, prioritySelection, SetupOption.LOW));
-        adder.add(this.createSingleChoiceCheckbox(OPTION_PRIORITY_SWITCH, prioritySelection, SetupOption.SWITCH));
-        adder.add(this.createSingleChoiceCheckbox(OPTION_PRIORITY_SWITCH_STRICT, prioritySelection, SetupOption.SWITCH_STRICT));
+        adder.add(this.createSingleChoiceCheckbox(OPTION_PRIORITY_HIGH, prioritySelection, SetupOption.HIGH, HIGH_PRIORITY_TOOLTIP));
+        adder.add(this.createSingleChoiceCheckbox(OPTION_PRIORITY_LOW, prioritySelection, SetupOption.LOW, LOW_PRIORITY_TOOLTIP));
+        adder.add(this.createSingleChoiceCheckbox(OPTION_PRIORITY_SWITCH, prioritySelection, SetupOption.SWITCH, SWITCH_TOOLTIP));
+        adder.add(this.createSingleChoiceCheckbox(OPTION_PRIORITY_SWITCH_STRICT, prioritySelection, SetupOption.SWITCH_STRICT, SWITCH_STRICT_TOOLTIP));
     }
 
     private void createActionInfoRow(GridWidget.Adder adder, int width) {
@@ -259,7 +265,7 @@ public class QuickSetupScreen extends ChildScreen {
         });
     }
 
-    private CheckboxWidget createSingleChoiceCheckbox(Text text, List<CheckboxWidget> group, SetupOption option) {
+    private CheckboxWidget createSingleChoiceCheckbox(Text text, List<CheckboxWidget> group, SetupOption option, @Nullable Text tooltip) {
         CheckboxWidget widget = CheckboxWidget.builder(text, this.textRenderer).checked(group.isEmpty()).callback((checkbox, checked) -> {
             group.stream().filter(box -> !box.equals(checkbox)).forEach(box -> {
                 ((CheckboxWidgetCheckSetter) box).setChecked(false);
@@ -272,6 +278,10 @@ public class QuickSetupScreen extends ChildScreen {
             this.setupOption = option;
             this.updateSwitchActionKeybindsRow();
         }).build();
+        if(tooltip != null) {
+            widget.setTooltip(Tooltip.of(tooltip));
+        }
+
         group.add(widget);
 
         return widget;

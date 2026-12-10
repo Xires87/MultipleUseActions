@@ -39,6 +39,11 @@
   "text.frycmua.hide_duplicates": "Hide duplicates",
   "text.frycmua.hide_unselected": "Hide unselected",
 
+  "text.frycmua.tooltip.high_priority": "Sets the highest priority - will always be used if possible",
+  "text.frycmua.tooltip.low_priority": "Sets the lowest priority - will be used only if all other actions can't be used (may be impossible to use)",
+  "text.frycmua.tooltip.switch": "Makes it switchable - you can select this action, using 'Next/Previous use action' keybinds, but only when holding item that lets you use this action",
+  "text.frycmua.tooltip.switch_strict": "Makes it switchable and always selectable - you can select this action, using 'Next/Previous use action' keybinds, even if you can't use it",
+
   "button.frycmua.add_new_keybind": "Add new keybind",
   "button.frycmua.increase_number": "Increase number",
   "button.frycmua.decrease_number": "Decrease number",

@@ -39,6 +39,11 @@
   "text.frycmua.hide_duplicates": "Ukryj duplikaty",
   "text.frycmua.hide_unselected": "Ukryj niezaznaczone",
 
+  "text.frycmua.tooltip.high_priority": "Ustawia najwyższy priorytet - będzie używana zawsze kiedy to możliwe",
+  "text.frycmua.tooltip.low_priority": "Ustawia najniższy priorytet - będzie używana tylko wtedy gdy wszystkie pozostałe akcje nie mogą zostać użyte (może być niemożliwa do użycia)",
+  "text.frycmua.tooltip.switch": "Sprawia, że jest przełączalna - możesz wybrać tę akcję, używając klawiszy 'Następna/Poprzednia akcja użycia', ale tylko trzymając przedmiot umożliwiający użycie tej akcji",
+  "text.frycmua.tooltip.switch_strict": "Sprawia, że jest przełączalna i zawsze możliwa do wybrania - możesz wybrać tę akcję, używając klawiszy 'Następna/Poprzednia akcja użycia', nawet gdy nie możesz jej użyć",
+
   "button.frycmua.add_new_keybind": "Dodaj nowy klawisz",
   "button.frycmua.increase_number": "Zwiększ liczbę",
   "button.frycmua.decrease_number": "Zmniejsz liczbę",
