@@ -36,6 +36,8 @@
   "text.frycmua.confirm": "Potwierdź",
   "text.frycmua.skip": "Pomiń",
   "text.frycmua.must_be_mixed_or_switchable": "By dodać wszystkie brakujące akcje, wybrany klawisz musi być przełączalny lub mieć 'mieszany' priorytet akcji.",
+  "text.frycmua.hide_duplicates": "Ukryj duplikaty",
+  "text.frycmua.hide_unselected": "Ukryj niezaznaczone",
 
   "button.frycmua.add_new_keybind": "Dodaj nowy klawisz",
   "button.frycmua.increase_number": "Zwiększ liczbę",
@@ -45,6 +47,7 @@
   "button.frycmua.later": "Może później",
   "button.frycmua.navigate_left": "W lewo",
   "button.frycmua.navigate_right": "W prawo",
+  "button.frycmua.filter": "Filtruj",
 
   "key.category.frycmua.key_category_frycmua": "Multiple use actions",
   "key.frycmua.key_open_action_manager_screen": "Otwórz okno menadżera akcji",

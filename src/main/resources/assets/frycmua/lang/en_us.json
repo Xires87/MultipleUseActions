@@ -36,6 +36,8 @@
   "text.frycmua.confirm": "Confirm",
   "text.frycmua.skip": "Skip",
   "text.frycmua.must_be_mixed_or_switchable": "To add all missing actions, selected keybind must either be switchable or have 'mixed' action priority.",
+  "text.frycmua.hide_duplicates": "Hide duplicates",
+  "text.frycmua.hide_unselected": "Hide unselected",
 
   "button.frycmua.add_new_keybind": "Add new keybind",
   "button.frycmua.increase_number": "Increase number",
@@ -45,6 +47,7 @@
   "button.frycmua.later": "Maybe later",
   "button.frycmua.navigate_left": "Navigate left",
   "button.frycmua.navigate_right": "Navigate right",
+  "button.frycmua.filter": "Filter",
 
   "key.category.frycmua.key_category_frycmua": "Multiple use actions",
   "key.frycmua.key_open_action_manager_screen": "Open action manager screen",
