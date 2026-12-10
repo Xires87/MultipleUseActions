@@ -47,7 +47,7 @@ public class ActionAdderScreen extends ChildScreen implements UseActionEntryWidg
     private final ArrayList<UseActionEntryWidget.UseActionEntry> hiddenEntries = new ArrayList<>();
 
     private String searchOption = "";
-    private boolean hideDuplicates = false;
+    private boolean hideDuplicates = true;
     private boolean hideUnselected = false;
 
     private UseActionEntryWidget widget;
