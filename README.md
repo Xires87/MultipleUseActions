@@ -8,3 +8,7 @@ Mod is functional, but some things are still unfinished.
 
 ### [Curseforge](https://www.curseforge.com/minecraft/mc-mods/multiple-use-actions)
 ### [Modrinth](https://modrinth.com/mod/multiple-use-actions)
+
+## Usage
+
+See [wiki](https://github.com/Xires87/MultipleUseActions/wiki)
